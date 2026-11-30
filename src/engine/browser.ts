@@ -5,6 +5,7 @@ import stealthPlugin from 'puppeteer-extra-plugin-stealth';
 import path from 'path';
 import fs from 'fs';
 import { Logger } from '../utils/logger';
+import { config } from '../config';
 import type { ProxyConfig, DeviceProfile } from '../accounts/registry';
 
 // Apply the stealth plugin to avoid detection

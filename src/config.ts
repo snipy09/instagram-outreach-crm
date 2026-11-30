@@ -55,6 +55,7 @@ export const config = {
         userDataDir: path.join(__dirname, '../data/browser_profile'),
         dataDir: path.join(__dirname, '../data'),
         statsFile: path.join(__dirname, '../data/stats.json'),
+        authFile: path.join(__dirname, '../data/auth.json'),
         logsFile: path.join(__dirname, '../data/app.log')
     }
 };
