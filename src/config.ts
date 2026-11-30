@@ -34,18 +34,43 @@ export const config = {
     dashboard: {
         port: parseInt(process.env.DASHBOARD_PORT || '3456', 10)
     },
-    // Both src/config.ts (ts-node) and dist/config.js resolve one level
-    // above their own directory to the project root.
+    dm: {
+        // Max threads inspected per inbox sweep (keeps a sweep bounded).
+        maxThreadsPerSweep: parseInt(process.env.DM_MAX_THREADS_PER_SWEEP || '5', 10),
+        // Skip threads whose last inbound message is older than this.
+        maxThreadAgeHours: parseInt(process.env.DM_MAX_THREAD_AGE_HOURS || '48', 10),
+        // Never send more than one reply to the same thread within this window.
+        replyCooldownMinutes: parseInt(process.env.DM_REPLY_COOLDOWN_MINUTES || '180', 10),
+        // Require the AI to classify intent before replying.
+        qualifyLeads: process.env.DM_QUALIFY_LEADS !== 'false',
+        // Hand off to a human instead of replying when intent is high-value.
+        handoffOnHotLead: process.env.DM_HANDOFF_ON_HOT_LEAD !== 'false',
+        // Never auto-reply to these intents (comma separated).
+        neverReplyIntents: (process.env.DM_NEVER_REPLY_INTENTS || 'SPAM,ABUSE,SALES_PITCH')
+            .split(',').map(s => s.trim().toUpperCase()).filter(Boolean)
+    },
     paths: {
-        userDataDir: path.resolve(__dirname, '../data/browser_profile'),
-        dataDir: path.resolve(__dirname, '../data'),
-        authFile: path.resolve(__dirname, '../data/auth.json'),
-        statsFile: path.resolve(__dirname, '../data/stats.json'),
-        logsFile: path.resolve(__dirname, '../data/app.log')
+        // NOTE: resolves to <projectRoot>/data from BOTH src/ (ts-node) and dist/ (compiled).
+        // Previously used '../../data', which escaped the project root and wrote to $HOME.
+        userDataDir: path.join(__dirname, '../data/browser_profile'),
+        dataDir: path.join(__dirname, '../data'),
+        statsFile: path.join(__dirname, '../data/stats.json'),
+        logsFile: path.join(__dirname, '../data/app.log')
     }
 };
 
-export const profiles = {
+export interface LimitSet {
+    dailyLikes: number;
+    hourlyLikes: number;
+    dailyComments: number;
+    hourlyComments: number;
+    dailyDMs: number;
+    hourlyDMs: number;
+    jitterMinSec: number;
+    jitterMaxSec: number;
+}
+
+export const profiles: Record<string, LimitSet> = {
     safe: {
         dailyLikes: 30, hourlyLikes: 8,
         dailyComments: 10, hourlyComments: 3,
@@ -65,6 +90,34 @@ export const profiles = {
         jitterMinSec: 15, jitterMaxSec: 45
     }
 };
+
+export const warmupPhases: Record<string, LimitSet> = {
+    phase1: { // Days 1-3: Lurk & minimal likes
+        dailyLikes: 5, hourlyLikes: 2,
+        dailyComments: 0, hourlyComments: 0,
+        dailyDMs: 0, hourlyDMs: 0,
+        jitterMinSec: 60, jitterMaxSec: 150
+    },
+    phase2: { // Days 4-7: Light engagement
+        dailyLikes: 15, hourlyLikes: 4,
+        dailyComments: 5, hourlyComments: 2,
+        dailyDMs: 3, hourlyDMs: 1,
+        jitterMinSec: 45, jitterMaxSec: 120
+    },
+    phase3: { // Days 8-14: Safe ramp
+        dailyLikes: 30, hourlyLikes: 8,
+        dailyComments: 10, hourlyComments: 3,
+        dailyDMs: 10, hourlyDMs: 3,
+        jitterMinSec: 35, jitterMaxSec: 90
+    }
+};
+
+export function getWarmupLimits(daysOld: number, baseProfile: string = 'balanced'): LimitSet {
+    if (daysOld <= 3) return warmupPhases.phase1;
+    if (daysOld <= 7) return warmupPhases.phase2;
+    if (daysOld <= 14) return warmupPhases.phase3;
+    return profiles[baseProfile] || profiles.balanced;
+}
 
 export function getActiveLimits() {
     return profiles[config.safety.profile as keyof typeof profiles] || profiles.balanced;

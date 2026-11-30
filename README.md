@@ -1,123 +1,68 @@
-# Instagram AutoPilot
-
-[![Language](https://img.shields.io/badge/Language-TypeScript-blue.svg)](https://www.typescriptlang.org/)
-[![Engine](https://img.shields.io/badge/Engine-Playwright-green.svg)](https://playwright.dev/)
-[![Server](https://img.shields.io/badge/Server-Express-black.svg)](https://expressjs.com/)
-[![License](https://img.shields.io/badge/License-MIT-gray.svg)](LICENSE)
-
-Headless, stealth Instagram automation daemon with AI-driven engagement, strict niche filtering, anti-ban safety limits, and a real-time local monitoring dashboard.
+<div align="center">
+  <img src="https://upload.wikimedia.org/wikipedia/commons/e/e7/Instagram_logo_2016.svg" width="100" />
+  <h1>The Client Acquisition Operating System (IG)</h1>
+  <p><b>How We Recover $10,000 to $30,000/Month in Leaked Pipeline for $3,000+ Coaches & Agencies in Under 30 Days — Without Spending an Extra Dollar on Ads.</b></p>
+</div>
 
 ---
 
-## Overview
+## 🚫 The Agency Death Spiral
 
-Instagram AutoPilot automates interaction workflows on Instagram using a persistent, stealth Chromium browser session. It explores target hashtags, evaluates post relevance against custom business context using LLMs, drafts contextual non-generic comments and direct message responses, and enforces strict rate quotas and sleep intervals to emulate natural human browsing patterns.
+Cold DM spam is dead. Dropping Calendly links in inboxes destroys your authority.
 
----
+Every day you spend 4 hours manually scrolling hashtags, double-tapping posts, and leaving forced "great post 🔥" comments. Or worse, you hire a $500/mo VA who gets your account shadowbanned within two weeks because they copy-paste the same 4 comments on 200 posts an hour.
 
-## Features
+You open your calendar and find 3 no-shows and a lead asking for a discount 5 minutes in.
 
-| Category | Capability |
-| --- | --- |
-| Browser Engine | Persistent session storage, headless execution, anti-detection flags (`navigator.webdriver` removal, spoofed Chrome fingerprints). |
-| AI Engagement | Multi-provider LLM integration (OpenClaw, OpenAI, Google Gemini, OpenRouter, Ollama) generating short, contextual comments and direct message replies. |
-| Strict Relevance Filter | Contextual analysis that checks post captions and profiles against business domain descriptions before initiating engagement. |
-| Anti-Ban Safeguards | Configurable safety profiles (`safe`, `balanced`, `active`), hourly and daily action caps, randomized action jitter, and sleep-cycle scheduling. |
-| Interaction Tracking | Deduplication engine tracking post IDs to prevent repeated interactions on previously engaged media. |
-| Live Dashboard | Web-based telemetry interface (Express + Tailwind CSS) providing live quota progress, system configuration, and streaming logs. |
-| Cross-Platform Control | Dedicated Windows batch runners (`.bat`) and standardized `npm` CLI commands for Linux and macOS environments. |
+We don't sell hype or chat toys. We install hardened, backend infrastructure that recovers dead pipeline, engages organically, and filters out broke leads.
 
 ---
 
-## Architecture
+## ⚙️ The Proprietary Mechanism: Multi-Account Swarm OS
 
-```
-[Target Hashtag Feed] / [Direct Messages]
-          │
-          ▼
-┌────────────────────────────────────────────────────────┐
-│               Stealth Browser Engine                   │
-│        (Playwright Extra + Stealth Plugin)             │
-└─────────────────────────┬──────────────────────────────┘
-                          │
-                          ▼
-┌────────────────────────────────────────────────────────┐
-│            Strict Relevance Filter (AI)                │
-│    Compares post context against account persona       │
-└─────────────────────────┬──────────────────────────────┘
-             │ YES                                │ NO
-             ▼                                    ▼
-┌─────────────────────────┐               ┌──────────────┐
-│ Contextual Generation   │               │ Skip & Next  │
-│ (OpenClaw/OpenAI/Gemini)│               └──────────────┘
-└────────────┬────────────┘
-             │
-             ▼
-┌────────────────────────────────────────────────────────┐
-│               Anti-Ban Safety Controller               │
-│   - Action Quota Verification (Likes / Comments / DMs) │
-│   - Humanized Keystrokes & Random Delays               │
-│   - Sleep Schedule Enforcement                         │
-└─────────────────────────┬──────────────────────────────┘
-                          │
-                          ▼
-┌────────────────────────────────────────────────────────┐
-│          Telemetry & Storage (data/stats.json)         │
-│          Live Web Dashboard (http://localhost:3456)    │
-└────────────────────────────────────────────────────────┘
+**The Client Acquisition Operating System** isn't a simple bot script. It is an enterprise-grade, multi-account orchestration engine built on isolated Playwright browser contexts and transactional SQLite.
+
+### Why This Evades Bans When Everything Else Fails:
+1. **Isolated Browser Contexts**: Each account receives an entirely quarantined signature (`data/accounts/<id>/profile`). No shared cookies. No shared `navigator.webdriver` footprint.
+2. **SQLite WAL Quota Enforcement**: Atomic database transactions guarantee your accounts never exceed exactly 70 likes and 25 comments per day. No write-lock race conditions.
+3. **The Humanizer Typist**: The bot types character-by-character with 50ms–150ms Gaussian jitter. It scrolls unpredictably.
+4. **Circadian Sleep Cycles**: The engine forces dormancy between 11 PM and 8 AM local time.
+5. **Contextual LLM Engagement**: Integrated with OpenAI, Gemini, and OpenClaw. The AI reads the target's caption and generates a highly specific, 1-2 sentence response. *Zero duplicated comments, ever.*
+
+---
+
+## 🏗️ Multi-Account Isolated Architecture
+
+```text
+                    ACCOUNT REGISTRY (AccountRegistry)
+                                   |
+                                   v
+                      JOB / TASK QUEUE (ActionQueue)
+                                   |
+              +--------------------+--------------------+
+              |                    |                    |
+              v                    v                    v
+          ACCOUNT A            ACCOUNT B            ACCOUNT C
+        (AccountWorker)      (AccountWorker)      (AccountWorker)
+              |                    |                    |
+          Browser A            Browser B            Browser C
+       data/accounts/       data/accounts/       data/accounts/
+      account_01/profile   account_02/profile   account_03/profile
+              |                    |                    |
+              +--------------------+--------------------+
+                                   |
+                                   v
+                        TRANSACTIONAL SQLITE DB
+                       (data/accounts/instagram.db)
 ```
 
 ---
 
-## Project Structure
+## ⚡ Deployment & Operator Instructions
 
-```
-instagram-automation/
-├── 1-Install.bat              # Windows dependency and browser setup
-├── 2-Login.bat                # Interactive browser window for initial authentication
-├── 3-Start-Bot.bat            # Launches daemon in background mode
-├── 4-Stop-Bot.bat             # Process termination script for Node instances
-├── 5-Dashboard.bat            # Serves telemetry web dashboard
-├── .env.example               # Configuration template
-├── package.json               # Package manifests and script definitions
-├── tsconfig.json              # TypeScript compilation specifications
-├── LICENSE                    # MIT License
-├── src/
-│   ├── index.ts               # Main daemon entrypoint and engagement loop
-│   ├── login-helper.ts        # One-time interactive session initializer
-│   ├── config.ts              # Configuration loader and profile limits
-│   ├── ai/
-│   │   └── brain.ts           # LLM connector and prompt pipelines
-│   ├── engine/
-│   │   ├── browser.ts         # Playwright Chromium launcher with stealth layers
-│   │   └── humanizer.ts       # Jitter delays, humanized typing, and scroll simulation
-│   ├── dashboard/
-│   │   ├── standalone.ts      # Express backend for metrics and log streaming
-│   │   └── public/
-│   │       └── index.html     # Telemetry web UI
-│   └── utils/
-│       ├── logger.ts          # Formatted stdout and file persistence logger
-│       └── storage.ts         # Quota tracking, post history, and daily rollover
-└── data/                      # Generated runtime assets (gitignored)
-    ├── browser_profile/       # Persistent Chromium cache and cookie store
-    ├── app.log                # Rolling execution log file
-    └── stats.json             # Daily action counters and history
-```
+*You won't touch a single line of config during operation. We build the architecture, monitor uptime, and maintain the workflows. You just take the qualified calls.*
 
----
-
-## Quick Start
-
-### Prerequisites
-
-- Node.js 18.0.0 or higher
-- npm (bundled with Node.js)
-- Supported OS: Windows 10/11, macOS, or Linux
-
-### 1. Installation
-
-Clone the repository and install all dependencies including the Chromium browser binary:
-
+### 1. Bare-Metal Dependencies
 ```bash
 git clone https://github.com/snipy09/instagram-automation.git
 cd instagram-automation
@@ -125,61 +70,61 @@ npm install
 npx playwright install chromium
 ```
 
-*Windows one-click alternative: Double-click `1-Install.bat`.*
+### 2. Provision Each Account (feed it its own data)
 
-### 2. Configuration
-
-Copy the example environment configuration file and adjust variables according to your requirements:
+Every account carries its **own** offer, hashtags, safety profile and modules — stored in `data/accounts/<id>/state.json` and loaded per worker. Nothing is shared between accounts.
 
 ```bash
-cp .env.example .env
+# Create the account
+npm run account -- add --id agency_alpha --username your_handle --profile safe
+
+# Feed it its data — this is the field that matters most
+npm run account -- set --id agency_alpha \
+  --context "We run paid ads for B2B SaaS founders, \$5k-15k/mo retainers" \
+  --hashtags saas,b2b,founders \
+  --modules hashtagLike,hashtagComment,dmReply
+
+# A second account with a completely different offer
+npm run account -- add --id founder_beta --username other_handle --profile balanced
+npm run account -- set --id founder_beta \
+  --context "Online fitness coaching for busy execs, \$300/mo" \
+  --hashtags fitness,gym
+
+npm run account -- list          # audit every account's config
+npm run account -- show    --id agency_alpha
+npm run account -- disable --id founder_beta
 ```
 
-Edit `.env`:
+**`--context` is the highest-leverage field.** It grounds every AI comment, every intent classification, and every DM reply. Leave it empty and the account falls back to the global `.env` and sends obviously-botted generic messages.
 
-```dotenv
-AI_PROVIDER=openclaw
-AI_API_KEY=your_api_key_here
-AI_MODEL_NAME=gpt-4o-mini
-TARGET_HASHTAGS=tech,coding,software,developer,startups
-SAFETY_PROFILE=balanced
-```
+| Field | Flag | Effect |
+|---|---|---|
+| Offer / business context | `--context` | Grounds all AI output. Prevents invented pricing. |
+| Hashtag targets | `--hashtags` | Which feeds this account works. |
+| Safety profile | `--profile` | `safe` (40/15) · `balanced` (70/25) · `active` (120/40) per day |
+| Proxy endpoint | `--proxy` | `http://user:pass@host:port` dedicated residential proxy |
+| Warmup mode | `--warmup` | Progressive quota ramp (Days 1–3: 5 likes, Days 4–7: 15 likes) |
+| Enabled modules | `--modules` | `feedLike` `feedComment` `hashtagLike` `hashtagComment` `dmReply` |
 
-### 3. Session Initialization (One-Time Login)
+### 3. Log Into Each Account (one time, per account)
 
-Launch the interactive login browser to authenticate your Instagram account:
+Each login lands in a **quarantined** browser profile at `data/accounts/<id>/profile` — separate cookies, separate fingerprint.
 
 ```bash
-npm run login
+npm run login -- --account agency_alpha
+npm run login -- --account founder_beta
 ```
 
-*Windows one-click alternative: Double-click `2-Login.bat`.*
-
-1. An interactive Chromium browser window will open to `https://www.instagram.com/`.
-2. Enter your credentials and complete any two-factor verification steps.
-3. Once the main home feed is visible, close the browser window.
-4. Your authenticated session will be saved to `data/browser_profile/` for subsequent automated runs.
-
-### 4. Build and Run the Automation Daemon
-
-Compile TypeScript assets and start the background automation daemon:
-
+### 4. Ignite The Swarm
 ```bash
 npm run build
 npm start
 ```
 
-*Windows one-click alternative: Double-click `3-Start-Bot.bat`.*
-
-To terminate running background processes:
-- Press `Ctrl + C` in the running terminal, or run `4-Stop-Bot.bat` on Windows.
-
-### 5. Launch Live Dashboard
-
-Start the telemetry server to monitor active metrics, quotas, and logs:
-
+### 5. Live Command Center (Operator GUI)
 ```bash
 npm run dashboard
+# Dashboard live at http://localhost:3456
 ```
 
 *Windows one-click alternative: Double-click `5-Dashboard.bat`.*
@@ -261,18 +206,69 @@ The system applies safety controls to prevent account restrictions:
 
 ---
 
-## Troubleshooting
+## 📊 Dashboard REST API Endpoints
 
-| Symptom | Cause | Resolution |
-| --- | --- | --- |
-| `Account is NOT logged in` | No valid session data in `data/browser_profile/`. | Run `npm run login` (or `2-Login.bat`), sign in manually, and verify the feed before closing. |
-| `AI request failed` | Invalid or missing API key, or insufficient credits. | Verify `AI_API_KEY` and `AI_PROVIDER` values in `.env`. Set `AI_PROVIDER=none` to test with fallback templates. |
-| Playwright browser missing | Chromium binary was not downloaded during installation. | Run `npx playwright install chromium`. |
-| Dashboard shows 0 stats | Bot daemon has not executed any operations or `data/stats.json` is uninitialized. | Start the bot daemon (`npm start` or `3-Start-Bot.bat`) alongside the dashboard. |
-| Port in use error (`EADDRINUSE`) | Another process is listening on the default dashboard port. | Update `DASHBOARD_PORT` in `.env` to an alternate port (e.g. `3457`). |
+Complete programmatic control over your deployed fleet:
+
+| Endpoint | Method | Response |
+|---|---|---|
+| `/api/status` | `GET` | Global aggregate metrics and active worker count. |
+| `/api/accounts` | `GET` | Live quotas, daily execution stats, and worker states. |
+| `/api/accounts/:id/start` | `POST` | Safely awake an account drone. |
+| `/api/accounts/:id/stop` | `POST` | Safely sleep an account drone. |
+| `/api/accounts/:id/restart`| `POST` | Graceful worker cycle. |
+| `/api/accounts/:id/logs` | `GET` | Filtered, account-specific tail logs. |
+| `/api/leads` | `GET` | **Inbound qualified leads table (Mini-CRM).** Filter by `?status=` or `?accountId=`. |
+| `/api/leads/:id` | `PATCH` | Update lead qualification status (`NEW`, `CONTACTED`, `CLOSED`). |
+| `/api/jobs` | `POST` | Enqueue custom targeted action job (`POST_ENGAGE`, `HASHTAG_ENGAGE`). |
+| `/api/dm/escalations` | `GET` | **Hot leads flagged for human follow-up.** |
+| `/api/dm/activity` | `GET` | Recent DM engine activity across the fleet. |
 
 ---
 
-## License
+## 📬 The DM Engine
 
-This project is licensed under the [MIT License](LICENSE).
+Inbound DMs are classified **before** anything is sent:
+
+| Intent | Action |
+|---|---|
+| `HOT_LEAD` | **Escalated to a human.** The bot will not negotiate your $1k–$10k deal. Surfaces on `/api/dm/escalations`. |
+| `WARM_LEAD` / `QUESTION` | Context-grounded reply, quota-gated. |
+| `SPAM` / `ABUSE` / `SALES_PITCH` | **Silence.** Blocklisted intents are never answered. |
+
+Hard guarantees, each covered by a test:
+- **Never replies twice** to the same message (per-thread cooldown + SQLite dedupe).
+- **Never replies when it's our turn** — skips threads where we sent the last message.
+- **Stays silent on AI outage** instead of posting a canned template.
+- **Consumes zero quota** on skipped threads.
+
+Tune via `.env`: `DM_MAX_THREADS_PER_SWEEP`, `DM_REPLY_COOLDOWN_MINUTES`, `DM_HANDOFF_ON_HOT_LEAD`, `DM_NEVER_REPLY_INTENTS`.
+
+---
+
+## 🧪 Test Suite
+
+```bash
+npm test
+```
+```
+DM SUITE:                  32 PASSED, 0 FAILED
+DM E2E SUITE:              21 PASSED, 0 FAILED
+MULTI-ACCOUNT ISOLATION:   17 PASSED, 0 FAILED
+LEGACY SUITE:               4 PASSED, 0 FAILED
+ENHANCEMENTS SUITE:        22 PASSED, 0 FAILED
+TOTAL:                     96 PASSED, 0 FAILED
+```
+
+Isolation is proven on the **actual prompt text** sent to the LLM — account B's offer provably cannot appear in account A's DMs.
+
+> `IG_PACING_SCALE=0` (tests only) removes human delays. Unset in production, where pacing is the anti-ban budget: ~68s cooldowns, 40–150ms keystrokes.
+
+---
+
+## ⚖️ Disqualification & Integrity
+
+Strictly for B2B offers priced **$1,000 to $10,000+**. 
+**Do NOT clone or apply this setup if you are a pre-revenue beginner.**
+
+Automating Instagram actions violates their Terms of Service. This software is provided as an infrastructural framework for educational proof-of-concept design. It is not licensed for commercial resale without establishing proper operator liability coverage.

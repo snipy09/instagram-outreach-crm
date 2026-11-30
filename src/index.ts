@@ -13,7 +13,7 @@ class AutoPilotDaemon {
     private seenPosts: Set<string> = new Set();
 
     constructor() {
-        this.engine = new BrowserEngine();
+            this.engine = new BrowserEngine(process.env.INSTAGRAM_ACCOUNT_ID || 'default');
         this.brain = new AIBrain();
     }
 
