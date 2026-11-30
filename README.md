@@ -1,432 +1,193 @@
 <div align="center">
-  <img src="https://upload.wikimedia.org/wikipedia/commons/e/e7/Instagram_logo_2016.svg" width="90" alt="Instagram Automation Logo" />
-  <h1>Instagram AutoPilot & Client Acquisition Swarm OS</h1>
-  <p><b>Enterprise-Grade, Anti-Ban Multi-Account Automation Engine & Autonomous Lead Acquisition Infrastructure.</b></p>
+  <img src="https://upload.wikimedia.org/wikipedia/commons/e/e7/Instagram_logo_2016.svg" width="75" alt="Instagram Automation Logo" />
+  <h1>Instagram AutoPilot</h1>
+  <p><b>Smart, stealth, AI-powered Instagram automation and lead pipeline engine with a clean web control center.</b></p>
 
   <p>
-    <img src="https://img.shields.io/badge/Language-TypeScript_5.0-3178c6.svg" alt="TypeScript" />
-    <img src="https://img.shields.io/badge/Engine-Playwright_Extra-2EAD33.svg" alt="Playwright" />
-    <img src="https://img.shields.io/badge/Database-SQLite_WAL-003B57.svg" alt="SQLite WAL" />
-    <img src="https://img.shields.io/badge/Process-Fork_Cluster-FF6F00.svg" alt="Cluster" />
-    <img src="https://img.shields.io/badge/Telemetry-Express_5.0-000000.svg" alt="Express" />
-    <img src="https://img.shields.io/badge/Tests-122+_Passed-brightgreen.svg" alt="Tests" />
-    <img src="https://img.shields.io/badge/License-MIT-gray.svg" alt="License" />
+    <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5.0-blue.svg" alt="TypeScript" /></a>
+    <a href="https://playwright.dev/"><img src="https://img.shields.io/badge/Playwright-Stealth-green.svg" alt="Playwright" /></a>
+    <a href="https://sqlite.org/"><img src="https://img.shields.io/badge/SQLite-WAL_Mode-003B57.svg" alt="SQLite WAL" /></a>
+    <a href="https://expressjs.com/"><img src="https://img.shields.io/badge/UI-Express_%2B_Tailwind-black.svg" alt="Web UI" /></a>
+    <img src="https://img.shields.io/badge/Tests-158+_Passed-brightgreen.svg" alt="Tests" />
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-gray.svg" alt="License" /></a>
   </p>
 </div>
 
 ---
 
-## 📑 Table of Contents
+## ⚡ Quickstart (Everything via Web UI)
 
-- [Overview & Value Proposition](#-overview--value-proposition)
-- [Enterprise Architecture](#-enterprise-architecture)
-- [Key Features & Capability Matrix](#-key-features--capability-matrix)
-- [Anti-Ban & Biometric Stealth Engineering](#-anti-ban--biometric-stealth-engineering)
-- [Growth & Prospecting Engines](#-growth--prospecting-engines)
-- [Conversational AI & Lead Qualification](#-conversational-ai--lead-qualification)
-- [Autonomous 2FA & Session Recovery](#-autonomous-2fa--session-recovery)
-- [Multi-Process Worker Clustering](#-multi-process-worker-clustering)
-- [Interactive Dashboard & Lead CRM](#-interactive-dashboard--lead-crm)
-- [Installation & Quickstart](#-installation--quickstart)
-- [Account Provisioning & CLI Reference](#-account-provisioning--cli-reference)
-- [REST API Reference](#-rest-api-reference)
-- [Database Maintenance & Retention Pruning](#-database-maintenance--retention-pruning)
-- [Environment Configuration Guide](#-environment-configuration-guide)
-- [Testing & Quality Assurance](#-testing--quality-assurance)
-- [Project Directory Layout](#-project-directory-layout)
-- [Disclaimers & Integrity](#-disclaimers--integrity)
+You can manage accounts, log in, configure AI, monitor live logs, and track leads directly from a clean web dashboard:
 
----
-
-## 💡 Overview & Value Proposition
-
-Traditional Instagram bots rely on naive HTTP endpoints, generic static selectors, or primitive delays that result in immediate shadowbans, action blocks, and compromised account reputations.
-
-**Instagram AutoPilot** is a distributed client acquisition engine built from the ground up to emulate authentic human physiology and operator behavior:
-- **Zero Shared Footprints**: Every account runs inside its own isolated persistent Chromium profile (`data/accounts/<id>/profile`) with dedicated proxy routing, device profile spoofing, and quarantined cookie sessions.
-- **Biometric Cursor Physics**: Mouse trajectories follow natural cubic Bézier curves modeled after **Fitts's Law**, incorporating velocity ease-in/ease-out and organic hand-tremor jitter.
-- **Deep Browser Stealth**: Injected scripts add micro-frequency noise to `AudioContext`, inject low-order bit jitter into `Canvas 2D`, eliminate `navigator.webdriver`, and scrub Playwright/CDP execution artifacts from the global window scope.
-- **Self-Healing Infrastructure**: Equipped with a zero-dependency RFC 6238 TOTP engine for autonomous 2FA challenge resolution, automated process clustering capped at 512MB RAM per worker, and progressive 14-day warmup ramping.
-- **Built-in Pipeline Mini-CRM**: Incoming direct messages are semantically classified via LLMs (OpenAI, Gemini, OpenClaw). High-value prospects trigger instant multi-channel webhook alerts (Discord, Slack, Telegram) and flow directly into a real-time Kanban CRM dashboard.
-
----
-
-## 🏗️ Enterprise Architecture
-
-```text
-                               +-------------------------------------+
-                               |   Operator CLI & Kanban Dashboard   |
-                               | (account-cli.ts / standalone.ts)    |
-                               +------------------+------------------+
-                                                  |
-                                                  v
-                               +-------------------------------------+
-                               |           AccountRegistry           |
-                               |  - Per-account state & proxies      |
-                               |  - Dynamic limit & warmup resolver  |
-                               +------------------+------------------+
-                                                  |
-                     +----------------------------+----------------------------+
-                     |                                                         |
-                     v                                                         v
-    +----------------------------------+                      +----------------------------------+
-    |      Worker Process Cluster      |                      |       Central Action Queue       |
-    |      (ClusterManager - Fork)     |                      |       (ActionQueue / SQLite)     |
-    |  - 512MB V8 Memory Cap           |                      |  - Prioritized dispatch          |
-    |  - Auto-restart on exit code     |                      |  - STORY_VIEW & SIPHON jobs      |
-    |  - Dedicated IPC Communication   |                      |  - POST_ENGAGE & HASHTAG_ENGAGE  |
-    +----------------+-----------------+                      +----------------+-----------------+
-                     |                                                         |
-        +------------+------------+                                            |
-        |                         |                                            |
-        v                         v                                            |
-+---------------+         +---------------+                                    |
-|   Worker 1    |         |   Worker 2    |<-----------------------------------+
-|  (agency_01)  |         |  (coach_02)   |
-+-------+-------+         +-------+-------+
-        |                         |
-        | [Isolated Profile]      | [Isolated Profile]
-        | [Residential Proxy A]   | [Residential Proxy B]
-        | [RFC 6238 TOTP Auto]    | [RFC 6238 TOTP Auto]
-        |                         |
-        v                         v
-+---------------+         +---------------+
-|   Chromium    |         |   Chromium    |
-| (Playwright)  |         | (Playwright)  |
-+-------+-------+         +-------+-------+
-        |                         |
-        +------------+------------+
-                     |
-                     v
-   +------------------------------------+
-   |     SQLite WAL Database Engine     |
-   |   (data/accounts/instagram.db)     |
-   |  - Accounts & Credentials          |
-   |  - QuotaLedger (Atomic Budgets)    |
-   |  - Deduplication & Action Logs     |
-   |  - Mini-CRM Qualified Leads Table  |
-   +------------------------------------+
-```
-
----
-
-## 🚀 Key Features & Capability Matrix
-
-| System Domain | Capabilities | Production Safeguard |
-|---|---|---|
-| **Multi-Account Fleet** | Quarantined profiles, unique residential proxy configurations, individual device viewports/locales, per-account niche & business context grounding. | Zero cookie or cache cross-contamination between accounts. |
-| **Biometric Stealth** | Cubic Bézier mouse paths, Fitts's Law acceleration modeling, hand-tremor jitter, randomized click bounding boxes, variable human typing cadence. | Eliminates linear/instant mechanical click patterns. |
-| **Fingerprint Evasion** | AudioContext frequency noise injection, Canvas 2D LSB pixel jitter, `navigator.webdriver` removal, Playwright/CDP marker stripping. | Bypasses advanced browser fingerprinting heuristics. |
-| **Autonomous 2FA** | Native RFC 6238 TOTP generator (HMAC-SHA1 + Base32), auto-detection of challenge checkpoints, automated OTP input. | Zero external package dependencies (`otplib`-free). |
-| **Progressive Warmup** | 4-phase adaptive warmup scheduler (Phase 1: 5 likes/0 DMs; Phase 2: 15 likes/5 comments; Phase 3: 30 likes/10 comments; Phase 4: Full). | Guards new accounts against trigger-happy algorithmic filters. |
-| **Competitor Siphon** | Automated post commenter extraction, handle filtering, prospect deduplication, automated action queue dispatch. | Expands lead targeting to active, engaged competitor audiences. |
-| **Story Viewer Engine** | Simulates human story views (3–6s watch duration), optional story like reactions, daily deduplication guard. | High-visibility top-of-funnel engagement with zero comment friction. |
-| **Transactional Ledger** | SQLite in WAL mode with atomic transactional quota checks, hourly rollbacks, and hard daily caps. | Workers fail closed rather than double-spending quota. |
-| **Conversational AI** | LLM-based intent classification (`HOT_LEAD`, `WARM_LEAD`, `QUESTION`, `SPAM`), context-grounded response generation, zero repeated DMs. | Strict reply cooldowns; high-value leads escalated to humans. |
-| **Omnichannel Alerts** | Real-time webhook notifications across Discord (rich embeds), Telegram (Markdown), Slack, and generic HTTP endpoints. | Operators are alerted within seconds of a hot inbound lead. |
-| **Worker Sandboxing** | Multi-process clustering via `child_process.fork()` with hard `--max-old-space-size=512` memory limits and exponential backoff recovery. | Prevents browser memory leaks from crashing the host daemon. |
-| **Database Hygiene** | Automated 14-day log pruning, 60-day interaction deduplication cleanup, and on-demand WAL truncation (`PRAGMA wal_checkpoint(TRUNCATE)`). | Maintains constant DB query speeds and low disk utilization. |
-
----
-
-## 🛡️ Anti-Ban & Biometric Stealth Engineering
-
-### 1. Bézier Curve Mouse Trajectories (Fitts's Law)
-Automated browsers typically jump the cursor directly between coordinates in straight lines with uniform velocity. Instagram's client-side behavioral telemetry detects this pattern instantly.
-
-The engine uses `Humanizer.generateBezierCurve(start, end, steps)`:
-- Computes cubic Bézier curves with randomized dynamic control points (`cp1`, `cp2`).
-- Applies quadratic ease-in-out velocity modulation ($t < 0.5 \implies 2t^2$, otherwise $-1 + (4 - 2t)t$) mimicking muscle acceleration and deceleration.
-- Adds random sub-pixel hand-tremor jitter ($< 1.5\text{px}$) to every intermediate coordinate point.
-- Target clicks (`humanClick`) sample a random coordinate within a bounded $20\%\text{--}80\%$ box offset inside the target element.
-
-### 2. Audio & Canvas Fingerprint Randomization
-At startup, `BrowserEngine.launch()` injects pre-navigation browser scripts:
-- **AudioContext**: Adds low-amplitude floating-point micro-noise ($10^{-7}$) to audio buffer channel data and frequency outputs.
-- **Canvas 2D**: Intercepts `CanvasRenderingContext2D.prototype.getImageData` and shifts RGB color byte values by $\pm 1$ bit at pseudorandom pixel intervals.
-- **CDP Scrubber**: Removes `window.navigator.webdriver` and deletes internal references like `window.__playwright` and `window.__pw_manual`.
-
-### 3. Progressive 14-Day Account Warmup Scheduler
-When `--warmup` is enabled on an account, `QuotaLedger.resolveEffectiveLimits` calculates the account's operational age and scales activity strictly:
-
-| Warmup Phase | Days Elapsed | Daily Likes | Daily Comments | Daily DMs | Cooldown Jitter |
-|---|---|---|---|---|---|
-| **Phase 1: Lurk & Warm** | Days 1 – 3 | 5 | 0 | 0 | 60 – 150 sec |
-| **Phase 2: Light Engagement** | Days 4 – 7 | 15 | 5 | 0 | 45 – 120 sec |
-| **Phase 3: Ramp-Up** | Days 8 – 14 | 30 | 10 | 5 | 30 – 90 sec |
-| **Phase 4: Full Profile** | Day 15+ | *Profile limit* (70–150) | *Profile limit* (25–50) | *Profile limit* (30–60) | *Profile standard* |
-
----
-
-## 🎯 Growth & Prospecting Engines
-
-### 1. Competitor Follower & Commenter Siphoning
-The `CompetitorSiphon` engine (`src/engine/competitor-siphon.ts`) allows operators to siphon engaged prospects from direct competitors:
-1. Navigates to a competitor's profile page.
-2. Identifies and opens recent post dialogs (`article a[href^="/p/"]`).
-3. Extracts commenters from comment lists while filtering out bot accounts, common directory handles (`explore`, `reels`), competitor handles, and self handles.
-4. Checks each prospect against the SQLite deduplication table (`prospect_<handle>`).
-5. Enqueues discovered prospects into the central `ActionQueue` as targeted `STORY_VIEW` or engagement jobs.
-
-### 2. Smart Story Viewing Engine
-The `StoryEngine` (`src/engine/story-engine.ts`) executes non-intrusive top-of-funnel interactions:
-1. Checks the SQLite ledger for a daily deduplication key (`story_<handle>_YYYY-MM-DD`).
-2. Navigates to `https://www.instagram.com/stories/<username>/`.
-3. Verifies story availability (detects redirects to profile or "Story unavailable" dialogs).
-4. Watches stories for a randomized human duration ($3\text{--}6\text{s}$).
-5. Optionally triggers an organic like reaction on the story tray.
-6. Cleanly exits the story modal via keyboard `Escape` simulation.
-
----
-
-## 💬 Conversational AI & Lead Qualification
-
-### 1. Structured Intent Classification
-Every incoming DM is analyzed by `AIBrain.classifyDMIntentDetailed(threadText)`:
-```json
-{
-  "intent": "HOT_LEAD",
-  "confidence": 0.95,
-  "extractedBudget": "$5,000/mo",
-  "extractedNeed": "Paid ads management for B2B SaaS",
-  "suggestedAction": "ESCALATE_TO_HUMAN"
-}
-```
-
-### 2. Intent Action Policy
-- **`HOT_LEAD`**: High-value prospect identified. The bot halts automated responses, records the lead in the `leads` table, and triggers immediate webhook alerts to the human operator.
-- **`WARM_LEAD` / `QUESTION`**: Generates a context-grounded response using the account's `--context` configuration, respecting hourly and daily DM quota limits.
-- **`SPAM` / `ABUSE` / `SALES_PITCH`**: Silently skipped. Consumes zero quota.
-
-### 3. Multi-Channel Webhook Notifier
-`Notifier` (`src/utils/notifier.ts`) delivers real-time notifications to external channels:
-- **Discord**: Rich color-coded embed with username, account context, and extracted deal specifics.
-- **Telegram**: Markdown-formatted push alert.
-- **Slack**: Formatted block notification.
-- **Generic Webhook**: JSON POST payload for Zapier, Make, or custom CRM integrations.
-
----
-
-## 🔑 Autonomous 2FA & Session Recovery
-
-The platform includes a built-in, zero-dependency RFC 6238 TOTP engine (`src/utils/totp.ts`):
-- **Base32 Decoder**: RFC 4648 standard compliant bitwise decoder.
-- **HMAC-SHA1 Hash**: Derives time-based 6-digit OTP codes using native Node.js `crypto`.
-- **Drift Tolerance**: Handles $\pm 1$ time interval drift (30-second windows).
-
-### Automated Checkpoint Flow
-When an account hits an Instagram two-factor security checkpoint during background runs:
-1. `handle2FACheckpoint` detects 2FA input selectors (`input[name="verificationCode"]`, `input[type="tel"]`).
-2. Pulls the account's registered `totpSecret`.
-3. Generates the live 6-digit OTP code.
-4. Enters the code with humanized keystroke pacing and submits the form.
-5. Saves refreshed cookies back to `data/accounts/<id>/auth.json`.
-
----
-
-## 🖥️ Multi-Process Worker Clustering
-
-For large-scale deployments, the engine supports process sandboxing via `ClusterManager` (`src/workers/cluster-manager.ts`):
-- **Process Isolation**: Each account worker runs in its own child process spawned via `child_process.fork()`. A Chromium crash in Account A cannot crash Account B or the host process.
-- **Hard Memory Limits**: Child processes are executed with `--max-old-space-size=512`. Node.js enforces a 512MB RAM ceiling, preventing long-running headless browser memory leaks.
-- **IPC Telemetry**: Workers stream status updates (`RUNNING`, `STOPPED`, `CRASHED`) and heartbeats to the host cluster manager.
-- **Automatic Crash Recovery**: If a child process terminates unexpectedly, `ClusterManager` automatically re-spawns the worker with exponential backoff (up to 3 restart attempts).
-
----
-
-## 📊 Interactive Dashboard & Lead CRM
-
-The real-time telemetry dashboard runs on Express at `http://localhost:3456`:
-
-- **Real-Time Fleet Overview**: Live metrics for total accounts, active workers, daily likes, comments, and DMs.
-- **5-Stage Lead Kanban Board**: Visual drag/status pipeline for inbound leads:
-  - `NEW` $\rightarrow$ `CONTACTED` $\rightarrow$ `QUALIFIED` $\rightarrow$ `CALL_BOOKED` $\rightarrow$ `CLOSED`
-- **Lead Status Transitions**: Update lead qualification status directly from the interface.
-- **On-Demand Action Job Dispatcher**: Modal interface to manually enqueue targeted jobs (`STORY_VIEW`, `COMPETITOR_SIPHON`, `HASHTAG_ENGAGE`, `POST_ENGAGE`).
-- **Database Maintenance Utility**: One-click SQLite WAL checkpointing and historical log pruning.
-
----
-
-## ⚙️ Installation & Quickstart
-
-### 1. Prerequisites
-- **Node.js**: v18.0.0 or higher
-- **Operating System**: Linux, macOS, or Windows
-- **Display**: Supports headless operation on cloud VPS instances (Ubuntu/Debian)
-
-### 2. Clone & Install Dependencies
 ```bash
+# 1. Clone & install
 git clone https://github.com/snipy09/instagram-automation.git
 cd instagram-automation
 npm install
 npx playwright install chromium
-```
 
-### 3. Environment Setup
-Copy the sample configuration file:
-```bash
+# 2. Setup environment & build
 cp .env.example .env
-```
-Edit `.env` to configure your AI provider (OpenAI, Gemini, OpenClaw, or OpenRouter) and notification webhooks.
-
-### 4. Build the Project
-```bash
 npm run build
+
+# 3. Launch Dashboard & Control Center
+npm run dashboard
 ```
+
+Open **`http://localhost:3456`** in your browser.
 
 ---
 
-## 🧑‍💻 Account Provisioning & CLI Reference
+## ✨ Features at a Glance
 
-The fleet is managed via `account-cli.ts` (`npm run account`):
+- **🖥️ Complete Web UI**: Manage accounts, log in via session cookies or credentials, inspect real-time logs, and view your lead pipeline without touching the terminal.
+- **🤖 Direct AI Integration & Live Studio**: Plug-and-play with OpenAI, Gemini, OpenRouter, OpenClaw, or local Ollama. Test comment generation and intent classification live in the UI.
+- **🛡️ Biometric Stealth & Anti-Ban**:
+  - Natural **cubic Bézier cursor curves** modeled after Fitts's Law with micro hand-tremor jitter.
+  - AudioContext frequency perturbation & Canvas 2D LSB pixel jitter.
+  - Quarantined browser contexts with dedicated residential proxy support.
+  - Progressive **14-day account warmup schedule**.
+  - Circadian sleep windows (default: 11 PM to 8 AM).
+- **🔑 Autonomous 2FA & Easy Login**:
+  - **Session Cookie Import**: Paste your `sessionid` for instant zero-friction login (ideal for VPS/headless).
+  - **Headless Credential Login**: Automatic RFC 6238 TOTP challenge resolution.
+  - **Visual Browser Login**: One-click launch for desktop environments.
+- **🎯 Growth & Prospecting**:
+  - **Competitor Siphoning**: Automatically extract and filter engaged commenters from competitor profiles.
+  - **Smart Story Viewer**: Organic story watch times (3–6s) with optional like reactions and daily deduplication.
+- **📊 Inbound Lead CRM (Kanban)**:
+  - 5-stage pipeline (`NEW` $\rightarrow$ `CONTACTED` $\rightarrow$ `QUALIFIED` $\rightarrow$ `CALL_BOOKED` $\rightarrow$ `CLOSED`).
+  - Automatic extraction of prospect budget and intent from incoming DMs.
+  - Multi-channel instant webhook alerts (Discord, Telegram, Slack).
+- **⚡ Multi-Process Clustering**:
+  - Isolated worker processes via `child_process.fork()` with a 512MB RAM ceiling per account.
+  - Automatic crash recovery with exponential backoff.
+- **🧹 SQLite WAL Database**:
+  - Atomic quota ledger guaranteeing accounts never exceed safety limits.
+  - Automated 14-day log pruning and WAL truncation to reclaim disk space.
 
-### Add an Account
-```bash
-# Basic setup with a balanced profile
-npm run account -- add --id agency_alpha --username your_handle --profile balanced
+---
 
-# Provision with dedicated proxy and progressive warmup
-npm run account -- add --id outreach_beta --username growth_handle --profile safe \
-  --proxy "http://username:password@proxy.example.com:8080" \
-  --warmup
+## 🖥️ Web Control Center
+
+Navigate between the dedicated tabs at `http://localhost:3456`:
+
+| Tab | What It Does |
+|---|---|
+| **👥 Accounts & Auth** | Add/edit accounts, view real-time daily quota bars, start/stop background workers, and log in via cookies or credentials. |
+| **🤖 AI Studio** | Change AI providers (OpenAI, Gemini, Ollama, etc.) on the fly, customize persona tone instructions, and run live interactive tests. |
+| **🎯 Lead CRM** | Interactive 5-stage Kanban board. Update prospect stages with a single click, view extracted deal budgets, and add manual leads. |
+| **⚡ Action Queue** | Monitor enqueued tasks (`STORY_VIEW`, `COMPETITOR_SIPHON`, `HASHTAG_ENGAGE`, `POST_ENGAGE`) and enqueue custom jobs. |
+| **📜 Live Logs** | Filtered real-time log terminal by account and log level (`INFO`, `WARN`, `ERROR`, `SUCCESS`) with live search. |
+| **🛠️ Maintenance** | 1-click database maintenance, 14-day log pruning, SQLite WAL truncation, and safety profile inspector. |
+
+---
+
+## 🔑 How to Log In (3 Simple Methods)
+
+### Method 1: Session Cookie / ID (Recommended for Cloud VPS)
+1. In the Web UI, click the **Log In** button on your account card.
+2. Under the **Session Cookie** tab, paste your Instagram `sessionid` cookie value (or a JSON array of cookies).
+3. Click **Authenticate via Session Cookies** — your account is immediately verified and saved.
+
+### Method 2: Headless Credential Login (+ Auto-2FA)
+1. Select the **Credentials** tab in the login modal.
+2. Enter your Instagram username and password.
+3. If you configured a 2FA TOTP secret, the system automatically derives the 6-digit OTP code and submits the challenge.
+
+### Method 3: Visual Browser Login (Local Desktop)
+1. Select the **Visual Browser** tab.
+2. Click **Open Browser Window** — a visible Chromium browser opens.
+3. Log into Instagram and close the window when your feed appears.
+
+---
+
+## 🤖 Direct AI Integration & Studio
+
+The engine connects to any OpenAI-compatible endpoint or LLM provider:
+
+```env
+AI_PROVIDER=openai             # openai, gemini, openrouter, openclaw, ollama, none
+AI_API_KEY=your_api_key_here
+AI_MODEL_NAME=gpt-4o-mini      # or gemini-2.0-flash, llama3.1, etc.
+AI_TONE_INSTRUCTION=Act as a friendly creator. Keep comments short (1-2 sentences), specific, genuine.
 ```
 
-### Configure Business Context & Targeting
-```bash
-npm run account -- set --id agency_alpha \
-  --context "B2B SaaS outbound marketing agency closing \$5,000/mo retainer clients" \
-  --hashtags "b2b,saas,growthhacking,startups" \
-  --modules "hashtagLike,hashtagComment,dmReply" \
-  --totp "JBSWY3DPEHPK3PXP"
-```
+You can also update AI settings and test prompts directly inside the **AI Studio** tab in the Web UI:
+- **Comment Generator**: Generates humanized comments tailored to the specific post caption.
+- **DM Classifier**: Evaluates intent (`HOT_LEAD`, `WARM_LEAD`, `QUESTION`, `SPAM`, `ABUSE`).
+- **DM Reply**: Drafts context-grounded responses without repeating previous answers.
 
-### Interactive Login (One-Time per Account)
-```bash
-# Opens Chromium to complete manual login or solve initial CAPTCHA
-npm run login -- --account agency_alpha
-```
+---
 
-### Account Management Commands
-```bash
-npm run account -- list                    # List all registered accounts with status & proxy
-npm run account -- show --id agency_alpha  # Detailed account inspection
-npm run account -- enable --id agency_alpha
-npm run account -- disable --id agency_alpha
-npm run account -- reset-limits --id agency_alpha
-```
+## 🛡️ Anti-Ban Safety Profiles
 
-### Launch the Daemon
-```bash
-# Run multi-account daemon
-npm start
+Quotas are enforced atomically in SQLite:
 
-# Launch the telemetry dashboard & Kanban CRM
-npm run dashboard
+| Profile | Daily Likes | Daily Comments | Daily DMs | Cooldown Jitter |
+|---|---|---|---|---|
+| `safe` | 30 | 10 | 15 | 45 – 120 sec |
+| `balanced` | 70 | 25 | 30 | 30 – 90 sec |
+| `active` | 150 | 50 | 60 | 15 – 45 sec |
+
+*New accounts with `--warmup` enabled follow an automated progressive ramp: Phase 1 (Days 1–3: 5 likes), Phase 2 (Days 4–7: 15 likes), Phase 3 (Days 8–14: 30 likes), graduating to full limits on Day 15.*
+
+---
+
+## 💻 Optional CLI Commands
+
+While everything can be done through the Web UI, an operator CLI is available:
+
+```bash
+# Register account with warmup & proxy
+npm run account -- add --id acct_01 --username your_brand --profile safe \
+  --proxy "http://user:pass@proxy.com:8080" --warmup
+
+# Set business context for grounded AI replies
+npm run account -- set --id acct_01 \
+  --context "B2B SaaS outbound marketing agency" \
+  --hashtags "saas,startups,b2b"
+
+# List and audit accounts
+npm run account -- list
+npm run account -- show --id acct_01
 ```
 
 ---
 
 ## 🌐 REST API Reference
 
-The dashboard server exposes a comprehensive JSON REST API:
+The dashboard includes a JSON REST API for custom automations:
 
-| Method | Endpoint | Description | Sample Request Body |
-|---|---|---|---|
-| `GET` | `/api/status` | Global aggregate fleet statistics | — |
-| `GET` | `/api/accounts` | Detailed account metrics, quotas, and worker states | — |
-| `POST` | `/api/accounts/:id/start` | Start an individual account worker | — |
-| `POST` | `/api/accounts/:id/stop` | Stop an individual account worker | — |
-| `POST` | `/api/accounts/:id/restart` | Gracefully restart an account worker | — |
-| `GET` | `/api/accounts/:id/logs` | Fetch recent log tail for a specific account | — |
-| `GET` | `/api/leads` | Query leads (`?accountId=...&status=...`) | — |
-| `POST` | `/api/leads` | Create or update a lead in the CRM | `{"accountId":"a1","instagramUser":"lead1","intent":"HOT_LEAD"}` |
-| `PATCH` | `/api/leads/:id` | Update lead status (`NEW`, `CONTACTED`, `QUALIFIED`, `CLOSED`) | `{"status":"QUALIFIED"}` |
-| `POST` | `/api/jobs` | Enqueue a custom action job | `{"type":"STORY_VIEW","payload":{"username":"prospect1"}}` |
-| `POST` | `/api/maintenance/prune` | Trigger DB log pruning & WAL truncation | `{"daysToKeepLogs":14,"daysToKeepInteractions":60}` |
-| `GET` | `/api/cluster/workers` | Retrieve status of all multi-process cluster workers | — |
+| Endpoint | Method | Description |
+|---|---|---|
+| `/api/status` | `GET` | Fleet aggregate metrics & daemon status |
+| `/api/accounts` | `GET`, `POST` | List accounts or register a new account |
+| `/api/accounts/:id` | `GET`, `PATCH`, `DELETE` | Inspect, update, or remove an account |
+| `/api/accounts/:id/start` | `POST` | Start background worker for account |
+| `/api/accounts/:id/stop` | `POST` | Stop background worker for account |
+| `/api/accounts/:id/login/cookie` | `POST` | Inject sessionid/cookies for authentication |
+| `/api/accounts/:id/login/credentials`| `POST` | Automated headless login with TOTP support |
+| `/api/accounts/:id/login/status` | `GET` | Verify account authentication status |
+| `/api/leads` | `GET`, `POST` | Query or create CRM leads |
+| `/api/leads/:id` | `PATCH`, `DELETE` | Update lead stage or delete lead |
+| `/api/jobs` | `GET`, `POST` | View action queue or enqueue custom job |
+| `/api/jobs/:id` | `DELETE` | Cancel enqueued action job |
+| `/api/ai/config` | `GET`, `POST` | Read or update runtime AI provider and model |
+| `/api/ai/test` | `POST` | Run live comment or intent classification test |
+| `/api/logs` | `GET` | Query unified logs (`?accountId=&level=&search=`) |
+| `/api/maintenance/prune` | `POST` | Trigger 14-day log pruning & WAL truncate |
 
 ---
 
-## 🧹 Database Maintenance & Retention Pruning
+## 🧪 Testing & Verification
 
-SQLite WAL files (`instagram.db-wal`) can grow over time during high-volume engagement cycles. The platform provides automated maintenance routines:
-
-```typescript
-import { pruneOldData, checkpointWal } from './storage/db';
-
-// Delete logs older than 14 days and interaction dedupe records older than 60 days
-const result = pruneOldData(14, 60);
-console.log(`Pruned ${result.logsDeleted} logs and ${result.interactionsDeleted} interactions`);
-
-// Checkpoint and truncate WAL file
-checkpointWal();
-```
-
-Can also be triggered via HTTP:
-```bash
-curl -X POST http://localhost:3456/api/maintenance/prune \
-  -H "Content-Type: application/json" \
-  -d '{"daysToKeepLogs": 14, "daysToKeepInteractions": 60}'
-```
-
----
-
-## 🔧 Environment Configuration Guide
-
-Comprehensive reference for `.env` variables:
-
-### AI Intelligence
-| Key | Default | Description |
-|---|---|---|
-| `AI_PROVIDER` | `openclaw` | AI provider: `openclaw`, `openai`, `gemini`, `openrouter`, or `none`. |
-| `AI_API_KEY` | `""` | API key for the selected AI service. |
-| `AI_MODEL_NAME` | `gpt-4o-mini` | Model identifier (e.g. `gpt-4o-mini`, `gemini-2.0-flash`). |
-| `AI_TONE_INSTRUCTION` | *Creator tone* | System prompt guiding comment style and length. |
-
-### Anti-Ban & Pacing
-| Key | Default | Description |
-|---|---|---|
-| `SAFETY_PROFILE` | `balanced` | Global profile fallback: `safe`, `balanced`, or `active`. |
-| `SLEEP_START_HOUR` | `23` | Hour in 24h format (0–23) when daemon enters sleep mode. |
-| `SLEEP_END_HOUR` | `8` | Hour in 24h format (0–23) when daemon resumes activity. |
-| `IG_PACING_SCALE` | `1` | Pacing multiplier. Set to `0` **only during unit tests**. |
-
-### Conversational DM Engine
-| Key | Default | Description |
-|---|---|---|
-| `ENABLE_DM_AUTO_REPLY` | `true` | Enables automatic direct message processing. |
-| `DM_MAX_THREADS_PER_SWEEP` | `5` | Maximum message threads inspected per sweep. |
-| `DM_MAX_THREAD_AGE_HOURS` | `48` | Ignores threads inactive beyond this window. |
-| `DM_REPLY_COOLDOWN_MINUTES`| `180` | Cooldown period before an account can reply to the same thread. |
-| `DM_HANDOFF_ON_HOT_LEAD` | `true` | Halts automated AI responses on high-value qualified leads. |
-| `DM_NEVER_REPLY_INTENTS` | `SPAM,ABUSE` | Comma-separated intent blocklist. |
-
-### Alert Webhooks
-| Key | Default | Description |
-|---|---|---|
-| `DISCORD_WEBHOOK_URL` | `""` | Discord channel webhook for rich embed alerts. |
-| `TELEGRAM_BOT_TOKEN` | `""` | Telegram bot API token for alerts. |
-| `TELEGRAM_CHAT_ID` | `""` | Telegram chat/channel destination ID. |
-| `SLACK_WEBHOOK_URL` | `""` | Slack Incoming Webhook URL. |
-| `GENERIC_WEBHOOK_URL` | `""` | Generic HTTP endpoint receiving JSON POST notifications. |
-
----
-
-## 🧪 Testing & Quality Assurance
-
-The codebase includes an extensive suite of automated tests exercising atomic database transactions, anti-ban pacing limits, quota enforcement, intent classification, and biometric physics.
+The test suite covers atomic SQLite transactions, quota gates, TOTP derivation, Bézier trajectory curves, story viewer deduplication, and all UI API routes:
 
 ```bash
-# Run complete test suite (all 6 test files)
 npm test
-
-# Run specific domain suites
-npm run test:dm            # DM Engine & E2E integration tests
-npm run test:enhancements  # Mini-CRM, Proxies, Warmup & Dispatch tests
-npm run test:advanced      # TOTP, Bézier curves, Siphon, Story & Cluster tests
 ```
 
-### Verified Test Coverage
 ```text
 ======================================================================
 TEST SUITE SUMMARY:
@@ -436,76 +197,15 @@ TEST SUITE SUMMARY:
   • tests/multi-account.test.ts       4 PASSED,  0 FAILED
   • tests/enhancements.test.ts       22 PASSED,  0 FAILED
   • tests/advanced-features.test.ts  26 PASSED,  0 FAILED
+  • tests/dashboard-api.test.ts      36 PASSED,  0 FAILED
 ----------------------------------------------------------------------
-TOTAL:                              122 PASSED,  0 FAILED (100% Passing)
+TOTAL:                              158 PASSED,  0 FAILED (100% Passing)
 ======================================================================
 ```
 
 ---
 
-## 📂 Project Directory Layout
+## ⚖️ Disclaimer & License
 
-```text
-instagram-automation/
-├── src/
-│   ├── index.ts                     # Main daemon entry point
-│   ├── account-cli.ts               # Account management CLI
-│   ├── config.ts                    # Global configuration & safety limit presets
-│   ├── login-helper.ts              # Interactive login & session verification
-│   ├── accounts/
-│   │   └── registry.ts              # Multi-account state discovery & profile manager
-│   ├── ai/
-│   │   └── brain.ts                 # LLM client & structured intent classification
-│   ├── dashboard/
-│   │   ├── standalone.ts            # Express telemetry & CRM server
-│   │   └── public/
-│   │       └── index.html           # Real-time Lead Kanban CRM interface
-│   ├── engine/
-│   │   ├── browser.ts               # Stealth Playwright browser launcher & proxies
-│   │   ├── competitor-siphon.ts     # Commenter extraction & prospect discovery
-│   │   ├── dm-engine.ts             # Direct message inbox reader & responder
-│   │   ├── humanizer.ts             # Bézier curves, typing cadence & pacing
-│   │   └── story-engine.ts          # Story viewing & like automation
-│   ├── queue/
-│   │   └── scheduler.ts             # SQLite-backed ActionQueue dispatcher
-│   ├── storage/
-│   │   ├── db.ts                    # SQLite WAL connection, migrations & maintenance
-│   │   └── quota-ledger.ts          # Atomic transactional quota tracking
-│   ├── utils/
-│   │   ├── logger.ts                # Account-scoped logging with file transports
-│   │   ├── notifier.ts              # Multi-channel webhooks (Discord/Telegram/Slack)
-│   │   ├── totp.ts                  # RFC 6238 TOTP two-factor authentication generator
-│   │   └── validate-config.ts       # Runtime configuration validator
-│   └── workers/
-│       ├── cluster-manager.ts       # Multi-process fork manager (512MB RAM cap)
-│       ├── manager.ts               # In-process worker orchestration
-│       ├── worker-runner.ts         # Child process execution wrapper
-│       └── worker.ts                # Account execution loop & action handler
-├── tests/
-│   ├── advanced-features.test.ts    # TOTP, Bézier, Siphon, Story & Cluster tests
-│   ├── dm-e2e.test.ts               # End-to-end direct message simulation
-│   ├── dm-engine.test.ts            # Quota caps, thread cooldowns & intent routing
-│   ├── enhancements.test.ts         # Mini-CRM, Warmup limits & Proxy tests
-│   ├── multi-account.test.ts        # Fleet execution & SQLite WAL concurrency
-│   └── multi-isolation.test.ts      # Context isolation & offer prompt verification
-├── data/                            # Persistent runtime storage (gitignored)
-│   ├── accounts/                    # Per-account browser profiles & state.json
-│   │   └── instagram.db             # Shared SQLite WAL database
-│   ├── app.log                      # Global daemon log file
-│   └── stats.json                   # Aggregate telemetry cache
-├── package.json
-└── tsconfig.json
-```
-
----
-
-## ⚖️ Disclaimers & Integrity
-
-- **Terms of Service**: Automating user actions on Instagram violates Instagram's Terms of Use. This software is engineered strictly as an educational research framework and proof-of-concept for browser telemetry evasion, distributed system concurrency, and autonomous client acquisition workflows.
-- **Operator Responsibility**: The developers assume no liability for account suspensions, shadowbans, or action blocks incurred during production use. Always run accounts on dedicated residential proxies with conservative safety limits (`safe` profile) and progressive warmup enabled.
-
----
-
-<div align="center">
-  <b>Built for High-Ticket Agencies, Consultancies & Growth Engineers.</b>
-</div>
+- **Disclaimer**: Automating Instagram user actions violates Instagram's Terms of Service. This software is provided strictly for educational and research purposes exploring browser automation, anti-fingerprinting techniques, and distributed worker architectures. Operators are responsible for their own compliance and proxy setups.
+- **License**: Released under the [MIT License](LICENSE).

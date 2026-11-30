@@ -397,6 +397,96 @@ export function pruneOldData(daysToKeepLogs: number = 14, daysToKeepInteractions
 }
 
 /**
+ * Delete a lead by ID.
+ */
+export function deleteLead(id: string): boolean {
+  const db = getDb();
+  const res = db.prepare('DELETE FROM leads WHERE id = ?').run(id);
+  return res.changes > 0;
+}
+
+/**
+ * Remove an account row and cascade related records.
+ */
+export function deleteAccountRow(id: string): boolean {
+  const db = getDb();
+  const res = db.prepare('DELETE FROM accounts WHERE id = ?').run(id);
+  return res.changes > 0;
+}
+
+/**
+ * Query recent unified logs across accounts with optional filters.
+ */
+export function getRecentLogs(options?: {
+  limit?: number;
+  accountId?: string;
+  level?: string;
+  search?: string;
+}): AccountLogRow[] {
+  const db = getDb();
+  const limit = options?.limit || 150;
+  const conditions: string[] = [];
+  const params: any[] = [];
+
+  if (options?.accountId) {
+    conditions.push('account_id = ?');
+    params.push(options.accountId);
+  }
+  if (options?.level) {
+    conditions.push('level = ?');
+    params.push(options.level.toLowerCase());
+  }
+  if (options?.search) {
+    conditions.push('message LIKE ?');
+    params.push(`%${options.search}%`);
+  }
+
+  const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+  const sql = `SELECT * FROM account_logs ${whereClause} ORDER BY created_at DESC LIMIT ?`;
+  params.push(limit);
+
+  return db.prepare(sql).all(...params) as AccountLogRow[];
+}
+
+/**
+ * Query action jobs from the queue with optional status and account filtering.
+ */
+export function getActionJobs(options?: {
+  limit?: number;
+  status?: string;
+  accountId?: string;
+}): ActionJobRow[] {
+  const db = getDb();
+  const limit = options?.limit || 100;
+  const conditions: string[] = [];
+  const params: any[] = [];
+
+  if (options?.status) {
+    conditions.push('status = ?');
+    params.push(options.status.toUpperCase());
+  }
+  if (options?.accountId) {
+    conditions.push('(assigned_account_id = ? OR assigned_account_id IS NULL)');
+    params.push(options.accountId);
+  }
+
+  const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+  const sql = `SELECT * FROM action_jobs ${whereClause} ORDER BY created_at DESC LIMIT ?`;
+  params.push(limit);
+
+  return db.prepare(sql).all(...params) as ActionJobRow[];
+}
+
+/**
+ * Delete / cancel a job from the action queue.
+ */
+export function deleteActionJob(id: string): boolean {
+  const db = getDb();
+  const res = db.prepare('DELETE FROM action_jobs WHERE id = ?').run(id);
+  return res.changes > 0;
+}
+
+/**
  * Checkpoint and truncate the SQLite Write-Ahead Log (WAL) to reclaim disk space.
  */
 export function checkpointWal(): void {

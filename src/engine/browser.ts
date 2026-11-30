@@ -120,10 +120,12 @@ export class BrowserEngine {
                 } catch (_) {}
             });
 
-            // If auth.json exists and context has no sessionid, import cookies
-            if (fs.existsSync(config.paths.authFile)) {
+            // If auth.json exists (per-account or global) and context has cookies, import them
+            const accountAuthFile = path.join(config.paths.dataDir, 'accounts', this.accountId, 'auth.json');
+            const targetAuthFile = fs.existsSync(accountAuthFile) ? accountAuthFile : config.paths.authFile;
+            if (fs.existsSync(targetAuthFile)) {
                 try {
-                    const raw = fs.readFileSync(config.paths.authFile, 'utf8');
+                    const raw = fs.readFileSync(targetAuthFile, 'utf8');
                     const state = JSON.parse(raw);
                     if (Array.isArray(state.cookies) && state.cookies.length > 0) {
                         await this.context.addCookies(state.cookies);
@@ -187,10 +189,41 @@ export class BrowserEngine {
             }
 
             Logger.info(`Session health check: account "${this.accountId}" session valid`);
+            await this.saveSessionCookies().catch(() => {});
             return true;
         } catch (err: any) {
             Logger.error(`Session health check error for account "${this.accountId}": ${err.message}`);
             return false;
+        }
+    }
+
+    /**
+     * Extract active session cookies from the browser context and persist to disk.
+     */
+    async saveSessionCookies(): Promise<any[]> {
+        if (!this.context) return [];
+        try {
+            const cookies = await this.context.cookies('https://www.instagram.com');
+            const accountDir = path.join(config.paths.dataDir, 'accounts', this.accountId);
+            const authFile = path.join(accountDir, 'auth.json');
+
+            let authState: any = { authenticated: true, username: this.accountId };
+            if (fs.existsSync(authFile)) {
+                try {
+                    authState = JSON.parse(fs.readFileSync(authFile, 'utf8'));
+                } catch (_) {}
+            }
+
+            authState.authenticated = true;
+            authState.cookies = cookies;
+            authState.savedAt = new Date().toISOString();
+
+            fs.mkdirSync(accountDir, { recursive: true });
+            fs.writeFileSync(authFile, JSON.stringify(authState, null, 2));
+            return cookies;
+        } catch (e: any) {
+            Logger.warn(`Failed extracting cookies for account "${this.accountId}": ${e.message}`);
+            return [];
         }
     }
 }
