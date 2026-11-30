@@ -5,6 +5,19 @@ import { Logger } from '../utils/logger';
 
 export type AccountStatus = 'IDLE' | 'RUNNING' | 'SLEEPING' | 'ERROR' | 'AUTH_REQUIRED';
 
+export interface ProxyConfig {
+    server: string;
+    username?: string;
+    password?: string;
+}
+
+export interface DeviceProfile {
+    userAgent?: string;
+    viewport?: { width: number; height: number };
+    locale?: string;
+    timezoneId?: string;
+}
+
 export interface Account {
     id: string;
     username: string;
@@ -18,7 +31,14 @@ export interface Account {
     targeting: {
         hashtags: string[];
         accountContext: string;
+        competitors?: string[];
     };
+    proxy?: ProxyConfig;
+    deviceProfile?: DeviceProfile;
+    totpSecret?: string;
+    warmupEnabled?: boolean;
+    warmupStartedAt?: string;
+    createdAt?: string;
 }
 
 export class AccountRegistry {
@@ -105,7 +125,17 @@ export class AccountRegistry {
             safetyProfile: accountData.safetyProfile || 'balanced',
             timezone: accountData.timezone || 'UTC',
             modules: Array.isArray(accountData.modules) ? accountData.modules : [],
-            targeting: accountData.targeting || { hashtags: [], accountContext: '' }
+            targeting: {
+                hashtags: accountData.targeting?.hashtags || [],
+                accountContext: accountData.targeting?.accountContext || '',
+                competitors: accountData.targeting?.competitors || []
+            },
+            proxy: accountData.proxy,
+            deviceProfile: accountData.deviceProfile,
+            totpSecret: accountData.totpSecret,
+            warmupEnabled: !!accountData.warmupEnabled,
+            warmupStartedAt: accountData.warmupStartedAt,
+            createdAt: accountData.createdAt,
         };
 
         this.validateAccount(account);

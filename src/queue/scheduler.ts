@@ -48,6 +48,22 @@ export class ActionQueue {
   }
 
   /**
+   * Get next queued job eligible or directly assigned for a specific account.
+   */
+  static getNextJobForAccount(accountId: string): ActionJob | null {
+    const db = getDb();
+    const row = db.prepare(`
+      SELECT * FROM action_jobs 
+      WHERE status = 'QUEUED' 
+        AND (assigned_account_id = ? OR assigned_account_id IS NULL)
+      ORDER BY created_at ASC LIMIT 1
+    `).get(accountId) as ActionJobRow | undefined;
+
+    if (!row) return null;
+    return this.mapRowToJob(row);
+  }
+
+  /**
    * Update job status and assigned account.
    */
   static updateStatus(id: string, status: ActionJob['status'], assignedAccountId?: string, errorMsg?: string): void {

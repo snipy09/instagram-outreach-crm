@@ -3,7 +3,8 @@ import { AIBrain, DMIntent } from '../ai/brain';
 import { Humanizer } from '../engine/humanizer';
 import { Logger } from '../utils/logger';
 import { QuotaLedger } from '../storage/quota-ledger';
-import { upsertAccountRow, getDb } from '../storage/db';
+import { upsertAccountRow, upsertLead, getDb } from '../storage/db';
+import { Notifier } from '../utils/notifier';
 import { config } from '../config';
 
 const INBOX_URL = 'https://www.instagram.com/direct/inbox/';
@@ -246,7 +247,39 @@ export class DMEngine {
         this.logger.success(`[DM] 🔥 HOT LEAD @${thread.senderName} — escalating to human, not auto-replying`);
         this.recordThreadLog(thread, intent, 'ESCALATED_HOT_LEAD');
         QuotaLedger.recordInteraction(this.accountId, msgKey, 'DM_ESCALATED');
+
+        // Persist to leads CRM table
+        try {
+          upsertLead({
+            accountId: this.accountId,
+            instagramUser: thread.senderName,
+            intent: 'HOT_LEAD',
+            initialMessage: convo.lastInbound,
+            status: 'NEW',
+          });
+        } catch (_) {}
+
+        // Instant multi-channel alert (Discord/Slack/Telegram)
+        Notifier.notifyHotLead({
+          accountId: this.accountId,
+          senderName: thread.senderName,
+          lastMessage: convo.lastInbound,
+          intent: 'HOT_LEAD',
+        }).catch(() => null);
+
         return { outcome: 'ESCALATED_HOT_LEAD', intent };
+      }
+
+      if (intent === 'WARM_LEAD') {
+        try {
+          upsertLead({
+            accountId: this.accountId,
+            instagramUser: thread.senderName,
+            intent: 'WARM_LEAD',
+            initialMessage: convo.lastInbound,
+            status: 'NEW',
+          });
+        } catch (_) {}
       }
     }
 

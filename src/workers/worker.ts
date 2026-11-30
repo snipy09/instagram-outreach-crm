@@ -7,6 +7,10 @@ import { DMEngine } from '../engine/dm-engine';
 import { QuotaLedger } from '../storage/quota-ledger';
 import { upsertAccountRow } from '../storage/db';
 import { config, getActiveLimits } from '../config';
+import { ActionQueue, ActionJob } from '../queue/scheduler';
+import { TotpGenerator } from '../utils/totp';
+import { StoryEngine } from '../engine/story-engine';
+import { CompetitorSiphon } from '../engine/competitor-siphon';
 import type { Page } from 'playwright';
 
 export class AccountWorker {
@@ -18,11 +22,15 @@ export class AccountWorker {
     private isRunning: boolean = false;
     private page: Page | null = null;
     private dmEngine: DMEngine;
+    private storyEngine: StoryEngine;
+    private competitorSiphon: CompetitorSiphon;
     private safetyProfile: string;
     /** This account's own hashtag set (falls back to global .env). */
     private hashtags: string[];
     /** Rotates DM sweeps and engagement cycles so DMs are never starved. */
     private cycleCount: number = 0;
+
+    private totpSecret?: string;
 
     constructor(
         accountId: string,
@@ -31,7 +39,8 @@ export class AccountWorker {
         logger: Logger,
         brain: AIBrain,
         safetyProfile: string = config.safety.profile,
-        hashtags?: string[]
+        hashtags?: string[],
+        totpSecret?: string
     ) {
         this.accountId = accountId;
         this.browserEngine = browserEngine;
@@ -42,6 +51,9 @@ export class AccountWorker {
         // Per-account hashtags; fall back to the global .env list.
         this.hashtags = hashtags?.length ? hashtags : config.targeting.hashtags;
         this.dmEngine = new DMEngine(accountId, brain, logger, safetyProfile);
+        this.storyEngine = new StoryEngine(accountId, logger);
+        this.competitorSiphon = new CompetitorSiphon(accountId, logger);
+        this.totpSecret = totpSecret;
     }
 
     public getIsRunning(): boolean {
@@ -81,6 +93,9 @@ export class AccountWorker {
             await this.page.goto('https://www.instagram.com/', { waitUntil: 'domcontentloaded' });
             await Humanizer.randomPause(2, 5);
 
+            // Attempt autonomous 2FA resolution if checkpoint is encountered
+            await this.handle2FACheckpoint(this.page);
+
             const loginInput = await this.page.$('input[name="username"]');
             if (loginInput) {
                 this.logger.error(`Session expired — login form detected. Stopping worker.`);
@@ -119,7 +134,23 @@ export class AccountWorker {
                     continue;
                 }
 
-                // 3. Engagement cycle — quota now comes from the transactional
+                // 3. Check ActionQueue for explicit jobs assigned to this account
+                const queuedJob = ActionQueue.getNextJobForAccount(this.accountId);
+                if (queuedJob) {
+                    this.logger.action('QueueJob', `Executing job ${queuedJob.id} (${queuedJob.type})`);
+                    ActionQueue.updateStatus(queuedJob.id, 'RUNNING', this.accountId);
+                    try {
+                        await this.executeJob(this.page, queuedJob);
+                        ActionQueue.updateStatus(queuedJob.id, 'COMPLETED', this.accountId);
+                    } catch (jobErr: any) {
+                        this.logger.error(`Job ${queuedJob.id} failed: ${jobErr.message}`);
+                        ActionQueue.updateStatus(queuedJob.id, 'FAILED', this.accountId, jobErr.message);
+                    }
+                    await Humanizer.cooldownPause();
+                    continue;
+                }
+
+                // 4. Engagement cycle — quota now comes from the transactional
                 //    ledger, not the JSON stats file that nothing enforced.
                 const canLike = QuotaLedger.hasBudget(this.accountId, 'LIKE', this.safetyProfile);
                 const canComment = QuotaLedger.hasBudget(this.accountId, 'COMMENT', this.safetyProfile);
@@ -136,7 +167,7 @@ export class AccountWorker {
                     await Humanizer.randomPause(600, 1200);
                 }
 
-                // 4. Cooldown between cycles
+                // 5. Cooldown between cycles
                 await Humanizer.cooldownPause();
             } catch (err: any) {
                 if (this.isAuthError(err)) {
@@ -150,6 +181,77 @@ export class AccountWorker {
         }
 
         this.logger.info(`Worker stopped.`);
+    }
+
+    /**
+     * Dispatch an enqueued ActionJob to the appropriate engagement method.
+     */
+    async executeJob(page: Page, job: ActionJob): Promise<void> {
+        this.logger.action('ExecuteJob', `Job ${job.id}: ${job.type}`);
+        if (job.type === 'STORY_VIEW' && job.payload?.username) {
+            await this.storyEngine.viewUserStory(page, job.payload.username, job.payload.autoLike);
+        } else if (job.type === 'COMPETITOR_SIPHON' && job.payload?.competitor) {
+            await this.competitorSiphon.siphonProspects(page, job.payload.competitor, job.payload.options);
+        } else if (job.type.includes('HASHTAG')) {
+            const tag = job.payload?.hashtag || this.hashtags[0] || 'tech';
+            await this.runCycle(page, tag);
+        } else if (job.type === 'POST_ENGAGE' && job.payload?.postId) {
+            await this.engageWithPost(page, job.payload.postId);
+        } else if (job.type === 'DM_REPLY') {
+            await this.runDMCycle(page);
+        } else {
+            await this.runCycle(page);
+        }
+    }
+
+    /**
+     * Engage with a specific post by shortcode ID.
+     */
+    async engageWithPost(page: Page, postId: string): Promise<void> {
+        await page.goto(`https://www.instagram.com/p/${postId}/`, { waitUntil: 'domcontentloaded' });
+        await Humanizer.randomPause(2, 5);
+
+        let username = 'someone';
+        try { username = await page.locator('header span a, a[role="link"]').first().innerText(); } catch (_) {}
+        let caption = '';
+        try { caption = await page.locator('h1').innerText(); } catch (_) {}
+
+        if (config.filtering.strictRelevance) {
+            const isRelevant = await this.brain.isPostRelevant(caption, username);
+            if (!isRelevant) {
+                this.logger.warn(`Skipping post /p/${postId}: Not relevant to account context.`);
+                return;
+            }
+        }
+
+        if (config.modules.hashtagLike && QuotaLedger.consume(this.accountId, 'LIKE', this.safetyProfile)) {
+            try {
+                const likeSvg = page.locator('svg[aria-label="Like"]').first();
+                if (await likeSvg.count() > 0) {
+                    await likeSvg.click();
+                    this.storage.addLike();
+                    QuotaLedger.recordInteraction(this.accountId, postId, 'LIKE');
+                    this.logger.success(`Liked target post /p/${postId} by @${username}`);
+                }
+            } catch (_) {}
+        }
+
+        if (config.modules.hashtagComment && QuotaLedger.consume(this.accountId, 'COMMENT', this.safetyProfile)) {
+            try {
+                const commentBox = page.locator('textarea[aria-label="Add a comment…"], textarea').first();
+                if (await commentBox.count() > 0) {
+                    const comment = await this.brain.generateComment(caption, username);
+                    await Humanizer.humanType(page, 'textarea', comment);
+                    const postBtn = page.locator('div[role="button"]:has-text("Post")').first();
+                    if (await postBtn.count() > 0) {
+                        await postBtn.click();
+                        this.storage.addComment(postId);
+                        QuotaLedger.recordInteraction(this.accountId, postId, 'COMMENT');
+                        this.logger.success(`Commented on target post /p/${postId}`);
+                    }
+                }
+            } catch (_) {}
+        }
     }
 
     /**
@@ -176,9 +278,9 @@ export class AccountWorker {
      * Perform one engagement cycle: pick a hashtag, browse posts,
      * check relevance via AIBrain, then like/comment within quota.
      */
-    async runCycle(page: Page): Promise<void> {
+    async runCycle(page: Page, specificTag?: string): Promise<void> {
         const hashtags = this.hashtags;
-        const tag = hashtags[Math.floor(Math.random() * hashtags.length)];
+        const tag = specificTag || hashtags[Math.floor(Math.random() * hashtags.length)];
         this.logger.action('Explore', `Surfing hashtag #${tag}`);
 
         await page.goto(`https://www.instagram.com/explore/tags/${tag}/`, { waitUntil: 'domcontentloaded' });
@@ -299,6 +401,31 @@ export class AccountWorker {
             return now.getHours() >= start || now.getHours() < end;
         }
         return now.getHours() >= start && now.getHours() < end;
+    }
+
+    /**
+     * Autonomous 2FA checkpoint resolution using configured TOTP secret.
+     */
+    async handle2FACheckpoint(page: Page): Promise<boolean> {
+        if (!this.totpSecret) return false;
+        try {
+            const codeInput = page.locator('input[name="verificationCode"], input[name="security_code"]').first();
+            if (await codeInput.count() > 0 && await codeInput.isVisible()) {
+                this.logger.action('2FA', 'Two-factor checkpoint detected — resolving via TOTP secret');
+                const token = TotpGenerator.generate(this.totpSecret);
+                await Humanizer.humanType(page, 'input[name="verificationCode"], input[name="security_code"]', token);
+                const submitBtn = page.locator('button[type="button"]:has-text("Confirm"), button:has-text("Submit"), button[type="submit"]').first();
+                if (await submitBtn.count() > 0) {
+                    await submitBtn.click();
+                    await Humanizer.randomPause(3, 6);
+                    this.logger.success('2FA challenge submitted automatically');
+                    return true;
+                }
+            }
+        } catch (e: any) {
+            this.logger.warn(`2FA auto-resolution error: ${e.message}`);
+        }
+        return false;
     }
 
     /** Detect session expiry / auth errors from error messages. */

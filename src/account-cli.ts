@@ -96,6 +96,11 @@ function syncToDb(state: Partial<Account>): void {
     enabled: state.enabled !== false,
     status: state.status || 'AUTH_REQUIRED',
     accountContext: state.targeting?.accountContext ?? null,
+    targetHashtags: state.targeting?.hashtags,
+    proxy: state.proxy,
+    deviceProfile: state.deviceProfile,
+    warmupEnabled: state.warmupEnabled,
+    warmupStartedAt: state.warmupStartedAt,
   });
 }
 
@@ -113,10 +118,12 @@ function cmdList(): void {
   for (const a of accounts) {
     const auth = a.authenticated ? 'AUTHED' : 'NEEDS LOGIN';
     const en = a.enabled ? 'enabled' : 'DISABLED';
-    console.log(`  ${a.id}`);
+    const warmup = a.warmupEnabled ? ' [WARMUP ON]' : '';
+    console.log(`  ${a.id}${warmup}`);
     console.log(`    username : @${a.username}`);
     console.log(`    status   : ${auth} / ${en} / ${a.status}`);
     console.log(`    profile  : ${a.safetyProfile}`);
+    if (a.proxy?.server) console.log(`    proxy    : ${a.proxy.server}`);
     console.log(`    modules  : ${a.modules.length ? a.modules.join(', ') : '(none)'}`);
     console.log(`    hashtags : ${a.targeting.hashtags.length ? a.targeting.hashtags.join(', ') : '(none)'}`);
     const ctx = a.targeting.accountContext;
@@ -152,6 +159,9 @@ function cmdAdd(args: Args): void {
     throw new Error(`Username "@${username}" is already used by account "${clash.id}"`);
   }
 
+  const proxy = str(args, 'proxy');
+  const warmup = args['warmup'] === true || str(args, 'warmup') === 'true';
+
   const state: Partial<Account> = {
     id,
     username,
@@ -166,6 +176,10 @@ function cmdAdd(args: Args): void {
       hashtags: csv(args, 'hashtags') || [],
       accountContext: str(args, 'context') || '',
     },
+    proxy: proxy ? { server: proxy } : undefined,
+    warmupEnabled: warmup,
+    warmupStartedAt: warmup ? new Date().toISOString() : undefined,
+    createdAt: new Date().toISOString(),
   };
 
   const badModules = (state.modules || []).filter(m => !VALID_MODULES.includes(m as any));
@@ -178,7 +192,7 @@ function cmdAdd(args: Args): void {
   writeState(id, state);
   syncToDb(state);
 
-  Logger.success(`Account "${id}" created (@${username}, profile=${profile})`);
+  Logger.success(`Account "${id}" created (@${username}, profile=${profile}${warmup ? ', warmup=active' : ''})`);
   console.log(`\nNext:`);
   console.log(`  1. npm run account -- set --id ${id} --context "what you sell, to whom, price band"`);
   console.log(`  2. npm run login -- --account ${id}     (log in once, in the window that opens)`);
@@ -226,6 +240,21 @@ function cmdSet(args: Args): void {
     changes.push('modules');
   }
 
+  const proxy = str(args, 'proxy');
+  if (proxy !== undefined) {
+    state.proxy = proxy ? { server: proxy } : undefined;
+    changes.push('proxy');
+  }
+
+  if (args['warmup'] !== undefined) {
+    const warmup = args['warmup'] === true || str(args, 'warmup') === 'true';
+    state.warmupEnabled = warmup;
+    if (warmup && !state.warmupStartedAt) {
+      state.warmupStartedAt = new Date().toISOString();
+    }
+    changes.push(`warmup=${warmup}`);
+  }
+
   const label = str(args, 'label');
   if (label !== undefined) { state.label = label; changes.push('label'); }
 
@@ -233,7 +262,7 @@ function cmdSet(args: Args): void {
   if (timezone !== undefined) { state.timezone = timezone; changes.push('timezone'); }
 
   if (changes.length === 0) {
-    throw new Error('set needs at least one of: --context --hashtags --profile --modules --label --timezone');
+    throw new Error('set needs at least one of: --context --hashtags --profile --modules --label --timezone --proxy --warmup');
   }
 
   writeState(id, state);

@@ -59,7 +59,18 @@ export const config = {
     }
 };
 
-export const profiles = {
+export interface LimitSet {
+    dailyLikes: number;
+    hourlyLikes: number;
+    dailyComments: number;
+    hourlyComments: number;
+    dailyDMs: number;
+    hourlyDMs: number;
+    jitterMinSec: number;
+    jitterMaxSec: number;
+}
+
+export const profiles: Record<string, LimitSet> = {
     safe: {
         dailyLikes: 30, hourlyLikes: 8,
         dailyComments: 10, hourlyComments: 3,
@@ -79,6 +90,34 @@ export const profiles = {
         jitterMinSec: 15, jitterMaxSec: 45
     }
 };
+
+export const warmupPhases: Record<string, LimitSet> = {
+    phase1: { // Days 1-3: Lurk & minimal likes
+        dailyLikes: 5, hourlyLikes: 2,
+        dailyComments: 0, hourlyComments: 0,
+        dailyDMs: 0, hourlyDMs: 0,
+        jitterMinSec: 60, jitterMaxSec: 150
+    },
+    phase2: { // Days 4-7: Light engagement
+        dailyLikes: 15, hourlyLikes: 4,
+        dailyComments: 5, hourlyComments: 2,
+        dailyDMs: 3, hourlyDMs: 1,
+        jitterMinSec: 45, jitterMaxSec: 120
+    },
+    phase3: { // Days 8-14: Safe ramp
+        dailyLikes: 30, hourlyLikes: 8,
+        dailyComments: 10, hourlyComments: 3,
+        dailyDMs: 10, hourlyDMs: 3,
+        jitterMinSec: 35, jitterMaxSec: 90
+    }
+};
+
+export function getWarmupLimits(daysOld: number, baseProfile: string = 'balanced'): LimitSet {
+    if (daysOld <= 3) return warmupPhases.phase1;
+    if (daysOld <= 7) return warmupPhases.phase2;
+    if (daysOld <= 14) return warmupPhases.phase3;
+    return profiles[baseProfile] || profiles.balanced;
+}
 
 export function getActiveLimits() {
     return profiles[config.safety.profile as keyof typeof profiles] || profiles.balanced;

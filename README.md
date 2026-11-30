@@ -100,6 +100,8 @@ npm run account -- disable --id founder_beta
 | Offer / business context | `--context` | Grounds all AI output. Prevents invented pricing. |
 | Hashtag targets | `--hashtags` | Which feeds this account works. |
 | Safety profile | `--profile` | `safe` (40/15) · `balanced` (70/25) · `active` (120/40) per day |
+| Proxy endpoint | `--proxy` | `http://user:pass@host:port` dedicated residential proxy |
+| Warmup mode | `--warmup` | Progressive quota ramp (Days 1–3: 5 likes, Days 4–7: 15 likes) |
 | Enabled modules | `--modules` | `feedLike` `feedComment` `hashtagLike` `hashtagComment` `dmReply` |
 
 ### 3. Log Into Each Account (one time, per account)
@@ -137,6 +139,9 @@ Complete programmatic control over your deployed fleet:
 | `/api/accounts/:id/stop` | `POST` | Safely sleep an account drone. |
 | `/api/accounts/:id/restart`| `POST` | Graceful worker cycle. |
 | `/api/accounts/:id/logs` | `GET` | Filtered, account-specific tail logs. |
+| `/api/leads` | `GET` | **Inbound qualified leads table (Mini-CRM).** Filter by `?status=` or `?accountId=`. |
+| `/api/leads/:id` | `PATCH` | Update lead qualification status (`NEW`, `CONTACTED`, `CLOSED`). |
+| `/api/jobs` | `POST` | Enqueue custom targeted action job (`POST_ENGAGE`, `HASHTAG_ENGAGE`). |
 | `/api/dm/escalations` | `GET` | **Hot leads flagged for human follow-up.** |
 | `/api/dm/activity` | `GET` | Recent DM engine activity across the fleet. |
 
@@ -172,6 +177,8 @@ DM SUITE:                  32 PASSED, 0 FAILED
 DM E2E SUITE:              21 PASSED, 0 FAILED
 MULTI-ACCOUNT ISOLATION:   17 PASSED, 0 FAILED
 LEGACY SUITE:               4 PASSED, 0 FAILED
+ENHANCEMENTS SUITE:        22 PASSED, 0 FAILED
+TOTAL:                     96 PASSED, 0 FAILED
 ```
 
 Isolation is proven on the **actual prompt text** sent to the LLM — account B's offer provably cannot appear in account A's DMs.

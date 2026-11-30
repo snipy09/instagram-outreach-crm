@@ -28,6 +28,13 @@ export type DMIntent =
     | 'OTHER'
     | 'UNKNOWN';
 
+export interface DMClassificationResult {
+    intent: DMIntent;
+    confidence?: number;
+    extractedBudget?: string;
+    summary?: string;
+}
+
 /**
  * Per-account AI overrides. When omitted the global .env values are used, so
  * single-account setups keep working unchanged.
@@ -161,14 +168,10 @@ Write a natural DM reply.`;
     }
 
     /**
-     * Classify an inbound DM so the engine can decide whether to auto-reply,
-     * escalate to a human, or ignore it entirely.
-     *
-     * Returns 'UNKNOWN' when the model is unavailable — callers treat UNKNOWN
-     * as "do not auto-reply" so an AI outage cannot cause blind replies.
+     * Classify an inbound DM with structured parsing and detail extraction.
      */
-    async classifyDMIntent(incomingMessage: string, senderName: string): Promise<DMIntent> {
-        if (config.ai.provider === 'none') return 'UNKNOWN';
+    async classifyDMIntentDetailed(incomingMessage: string, senderName: string): Promise<DMClassificationResult> {
+        if (config.ai.provider === 'none') return { intent: 'UNKNOWN' };
 
         const systemPrompt = `You are a strict intent classifier for inbound Instagram DMs.
 ${this.accountContext ? `Business context: ${this.accountContext}` : ''}
@@ -187,11 +190,32 @@ OTHER         - none of the above`;
 
         const raw = await this.callLLM(systemPrompt, userPrompt, {
             allowFallback: false,
-            maxTokens: 8,
+            maxTokens: 30,
             temperature: 0,
         });
 
-        if (!raw) return 'UNKNOWN';
+        if (!raw) return { intent: 'UNKNOWN' };
+
+        // Try JSON parsing if model emitted structured object
+        try {
+            const jsonMatch = raw.match(/\{[\s\S]*\}/);
+            if (jsonMatch) {
+                const parsed = JSON.parse(jsonMatch[0]);
+                const validIntents: DMIntent[] = [
+                    'HOT_LEAD', 'WARM_LEAD', 'QUESTION', 'COMPLIMENT',
+                    'SPAM', 'ABUSE', 'SALES_PITCH', 'OTHER',
+                ];
+                const matchedIntent = validIntents.find(i => i === (parsed.intent || '').toUpperCase());
+                if (matchedIntent) {
+                    return {
+                        intent: matchedIntent,
+                        confidence: typeof parsed.confidence === 'number' ? parsed.confidence : 1.0,
+                        extractedBudget: parsed.extractedBudget || undefined,
+                        summary: parsed.summary || undefined
+                    };
+                }
+            }
+        } catch (_) {}
 
         const normalized = raw.toUpperCase().replace(/[^A-Z_]/g, '');
         const valid: DMIntent[] = [
@@ -199,7 +223,16 @@ OTHER         - none of the above`;
             'SPAM', 'ABUSE', 'SALES_PITCH', 'OTHER',
         ];
         const hit = valid.find(v => normalized.includes(v));
-        return hit ?? 'UNKNOWN';
+        return { intent: hit ?? 'UNKNOWN' };
+    }
+
+    /**
+     * Classify an inbound DM so the engine can decide whether to auto-reply,
+     * escalate to a human, or ignore it entirely.
+     */
+    async classifyDMIntent(incomingMessage: string, senderName: string): Promise<DMIntent> {
+        const res = await this.classifyDMIntentDetailed(incomingMessage, senderName);
+        return res.intent;
     }
 
     /**

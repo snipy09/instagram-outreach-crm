@@ -1,5 +1,10 @@
-import type { Page } from 'playwright'; 
+import type { Page, Locator } from 'playwright'; 
 import { getActiveLimits } from '../config';
+
+export interface Point {
+    x: number;
+    y: number;
+}
 
 /**
  * Multiplier applied to every human-pacing delay.
@@ -16,6 +21,8 @@ const PACING_SCALE = (() => {
 })();
 
 export class Humanizer {
+    private static currentMousePos: Point = { x: 100, y: 100 };
+
     /**
      * Pauses execution for a random number of seconds between min and max (simulating a human reading/looking).
      *
@@ -30,17 +37,108 @@ export class Humanizer {
     }
 
     /**
+     * Generate natural Cubic Bézier points modeling human movement and acceleration (Fitts's Law).
+     */
+    static generateBezierCurve(start: Point, end: Point, steps: number = 25): Point[] {
+        const points: Point[] = [];
+        const distance = Math.hypot(end.x - start.x, end.y - start.y);
+        if (distance < 5 || steps <= 1) return [end];
+
+        // Random control points creating a natural human arc
+        const deviation = Math.min(100, distance * 0.25);
+        const cp1: Point = {
+            x: start.x + (end.x - start.x) * (0.25 + (Math.random() * 0.1 - 0.05)) + (Math.random() * deviation * 2 - deviation),
+            y: start.y + (end.y - start.y) * 0.25 + (Math.random() * deviation * 2 - deviation),
+        };
+        const cp2: Point = {
+            x: start.x + (end.x - start.x) * (0.75 + (Math.random() * 0.1 - 0.05)) + (Math.random() * deviation - deviation * 0.5),
+            y: start.y + (end.y - start.y) * 0.75 + (Math.random() * deviation - deviation * 0.5),
+        };
+
+        for (let i = 1; i <= steps; i++) {
+            // Non-linear t parameter mimicking acceleration and deceleration
+            const rawT = i / steps;
+            const t = rawT < 0.5
+                ? 2 * rawT * rawT
+                : -1 + (4 - 2 * rawT) * rawT; // Ease-in-out quadratic
+
+            const u = 1 - t;
+            const tt = t * t;
+            const uu = u * u;
+            const uuu = uu * u;
+            const ttt = tt * t;
+
+            let x = uuu * start.x + 3 * uu * t * cp1.x + 3 * u * tt * cp2.x + ttt * end.x;
+            let y = uuu * start.y + 3 * uu * t * cp1.y + 3 * u * tt * cp2.y + ttt * end.y;
+
+            // Micro hand-tremor jitter (< 1.5px)
+            if (i < steps) {
+                x += (Math.random() - 0.5) * 1.5;
+                y += (Math.random() - 0.5) * 1.5;
+            }
+
+            points.push({ x: Math.round(x), y: Math.round(y) });
+        }
+
+        return points;
+    }
+
+    /**
+     * Move the mouse along a realistic curved trajectory towards a target point.
+     */
+    static async humanMove(page: Page, targetX: number, targetY: number): Promise<void> {
+        const start = this.currentMousePos;
+        const end: Point = { x: targetX, y: targetY };
+        const steps = Math.max(10, Math.min(35, Math.floor(Math.hypot(end.x - start.x, end.y - start.y) / 25)));
+        const trajectory = this.generateBezierCurve(start, end, steps);
+
+        for (const pt of trajectory) {
+            await page.mouse.move(pt.x, pt.y);
+            this.currentMousePos = pt;
+            if (PACING_SCALE > 0) {
+                await new Promise(r => setTimeout(r, Math.random() * 8 + 4));
+            }
+        }
+    }
+
+    /**
+     * Move cursor with natural curved movement to element, and click with human timing and bounded offset.
+     */
+    static async humanClick(page: Page, target: Locator | string): Promise<boolean> {
+        const locator = typeof target === 'string' ? page.locator(target).first() : target;
+        try {
+            await locator.waitFor({ state: 'visible', timeout: 10000 });
+            const box = await locator.boundingBox();
+            if (!box) {
+                await locator.click();
+                return true;
+            }
+
+            // Click within element box avoiding exact center
+            const offsetX = box.width * (0.3 + Math.random() * 0.4);
+            const offsetY = box.height * (0.3 + Math.random() * 0.4);
+            const targetX = box.x + offsetX;
+            const targetY = box.y + offsetY;
+
+            await this.humanMove(page, targetX, targetY);
+            await this.randomPause(0.08, 0.25);
+            await page.mouse.down();
+            await this.randomPause(0.04, 0.12);
+            await page.mouse.up();
+            await this.randomPause(0.1, 0.3);
+            return true;
+        } catch {
+            return false;
+        }
+    }
+
+    /**
      * Human-like typing with micro delays.
-     *
-     * Resolves the element handle ONCE and types into that handle. The previous
-     * implementation called page.locator(selector).type() inside the per-char
-     * loop, issuing a fresh DOM query for every keystroke (~40ms of waste per
-     * character, and a crash if the node re-rendered mid-type).
      */
     static async humanType(page: Page, selector: string, text: string) {
         const el = page.locator(selector).first();
         await el.waitFor({ state: 'visible', timeout: 15000 });
-        await el.click();
+        await this.humanClick(page, el);
         await this.randomPause(0.2, 0.6);
 
         for (let i = 0; i < text.length; i++) {
@@ -64,9 +162,6 @@ export class Humanizer {
         }
     }
 
-    /**
-     * Big cooldown sleep, used between major action cycles to prevent IG rate limits.
-     */
     /** Per-character typing delay in ms, scaled by IG_PACING_SCALE. */
     static keystrokeDelay(): number {
         return Math.floor((Math.random() * 110 + 40) * PACING_SCALE);

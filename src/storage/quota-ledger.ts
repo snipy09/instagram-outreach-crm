@@ -1,5 +1,5 @@
 import { getDb, QuotaRow } from './db';
-import { profiles } from '../config';
+import { profiles, LimitSet, getWarmupLimits } from '../config';
 import { Logger } from '../utils/logger';
 
 export type ActionKind = 'LIKE' | 'COMMENT' | 'DM';
@@ -117,6 +117,25 @@ export class QuotaLedger {
   }
 
   /**
+   * Determine effective limits considering progressive account warmup.
+   */
+  static resolveEffectiveLimits(accountId: string, safetyProfile: string): LimitSet {
+    const db = getDb();
+    try {
+      const acc = db.prepare('SELECT warmup_enabled, warmup_started_at, created_at FROM accounts WHERE id = ?')
+        .get(accountId) as { warmup_enabled?: number; warmup_started_at?: string; created_at?: string } | undefined;
+
+      if (acc && acc.warmup_enabled) {
+        const startIso = acc.warmup_started_at || acc.created_at || new Date().toISOString();
+        const elapsedDays = Math.max(1, Math.floor((Date.now() - new Date(startIso).getTime()) / (24 * 3600 * 1000)) + 1);
+        return getWarmupLimits(elapsedDays, safetyProfile);
+      }
+    } catch (_) {}
+
+    return profiles[safetyProfile] || profiles.balanced;
+  }
+
+  /**
    * True when the account still has both daily and hourly budget for `kind`.
    */
   static hasBudget(accountId: string, kind: ActionKind, safetyProfile: string): boolean {
@@ -124,7 +143,7 @@ export class QuotaLedger {
     if (!this.ensureFresh(accountId, true)) return false;
 
     const snap = this.snapshot(accountId);
-    const limits = profiles[safetyProfile as keyof typeof profiles] || profiles.balanced;
+    const limits = this.resolveEffectiveLimits(accountId, safetyProfile);
     const cols = COLUMN_MAP[kind];
     const lim = LIMIT_MAP[kind];
 
@@ -149,7 +168,7 @@ export class QuotaLedger {
     }
 
     const db = getDb();
-    const limits = profiles[safetyProfile as keyof typeof profiles] || profiles.balanced;
+    const limits = this.resolveEffectiveLimits(accountId, safetyProfile);
     const cols = COLUMN_MAP[kind];
     const lim = LIMIT_MAP[kind];
 

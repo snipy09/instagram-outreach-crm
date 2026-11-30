@@ -14,8 +14,25 @@ export interface AccountRow {
   safety_profile: string;
   account_context: string | null;
   target_hashtags: string | null;
+  proxy_config?: string | null;
+  device_profile?: string | null;
+  totp_secret?: string | null;
+  warmup_enabled?: number;
+  warmup_started_at?: string | null;
   last_health_check: string | null;
   created_at: string;
+}
+
+export interface LeadRow {
+  id: string;
+  account_id: string;
+  instagram_user: string;
+  intent: string;
+  initial_message: string | null;
+  extracted_budget: string | null;
+  status: string;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface QuotaRow {
@@ -171,6 +188,20 @@ const MIGRATIONS: Record<string, string> = {
       FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
     )
   `,
+  leads: `
+    CREATE TABLE IF NOT EXISTS leads (
+      id               TEXT PRIMARY KEY,
+      account_id       TEXT NOT NULL,
+      instagram_user   TEXT NOT NULL,
+      intent           TEXT NOT NULL,
+      initial_message  TEXT,
+      extracted_budget TEXT,
+      status           TEXT NOT NULL DEFAULT 'NEW',
+      created_at       TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at       TEXT NOT NULL DEFAULT (datetime('now')),
+      FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
+    )
+  `,
 };
 
 function runMigrationsInternal(db: Database.Database): void {
@@ -181,6 +212,22 @@ function runMigrationsInternal(db: Database.Database): void {
       } catch (err: any) {
         Logger.error(`Migration failed for ${name}: ${err.message}`);
         throw err;
+      }
+    }
+
+    // Ensure forward-compatible columns on accounts table
+    const colsToAdd = [
+      { name: 'proxy_config', type: 'TEXT' },
+      { name: 'device_profile', type: 'TEXT' },
+      { name: 'totp_secret', type: 'TEXT' },
+      { name: 'warmup_enabled', type: 'INTEGER DEFAULT 0' },
+      { name: 'warmup_started_at', type: 'TEXT' },
+    ];
+    for (const col of colsToAdd) {
+      try {
+        db.exec(`ALTER TABLE accounts ADD COLUMN ${col.name} ${col.type}`);
+      } catch (_) {
+        // Column already exists
       }
     }
   });
@@ -211,21 +258,31 @@ export function upsertAccountRow(account: {
   safetyProfile?: string;
   accountContext?: string | null;
   targetHashtags?: string[] | null;
+  proxy?: any | null;
+  deviceProfile?: any | null;
+  totpSecret?: string | null;
+  warmupEnabled?: boolean;
+  warmupStartedAt?: string | null;
 }): void {
   const db = getDb();
   db.prepare(`
     INSERT INTO accounts
-      (id, username, label, enabled, authenticated, status, safety_profile, account_context, target_hashtags)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      (id, username, label, enabled, authenticated, status, safety_profile, account_context, target_hashtags, proxy_config, device_profile, totp_secret, warmup_enabled, warmup_started_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(id) DO UPDATE SET
-      username        = excluded.username,
-      label           = excluded.label,
-      enabled         = excluded.enabled,
-      authenticated   = excluded.authenticated,
-      status          = excluded.status,
-      safety_profile  = excluded.safety_profile,
-      account_context = excluded.account_context,
-      target_hashtags = excluded.target_hashtags
+      username          = excluded.username,
+      label             = excluded.label,
+      enabled           = excluded.enabled,
+      authenticated     = excluded.authenticated,
+      status            = excluded.status,
+      safety_profile    = excluded.safety_profile,
+      account_context   = excluded.account_context,
+      target_hashtags   = excluded.target_hashtags,
+      proxy_config      = excluded.proxy_config,
+      device_profile    = excluded.device_profile,
+      totp_secret       = excluded.totp_secret,
+      warmup_enabled    = excluded.warmup_enabled,
+      warmup_started_at = excluded.warmup_started_at
   `).run(
     account.id,
     account.username,
@@ -235,6 +292,119 @@ export function upsertAccountRow(account: {
     account.status ?? 'IDLE',
     account.safetyProfile ?? 'balanced',
     account.accountContext ?? null,
-    account.targetHashtags ? JSON.stringify(account.targetHashtags) : null
+    account.targetHashtags ? JSON.stringify(account.targetHashtags) : null,
+    account.proxy ? JSON.stringify(account.proxy) : null,
+    account.deviceProfile ? JSON.stringify(account.deviceProfile) : null,
+    account.totpSecret ?? null,
+    account.warmupEnabled ? 1 : 0,
+    account.warmupStartedAt ?? null
   );
+}
+
+/**
+ * Record or update a qualified inbound lead in the mini-CRM database.
+ */
+export function upsertLead(lead: {
+  id?: string;
+  accountId: string;
+  instagramUser: string;
+  intent: string;
+  initialMessage?: string | null;
+  extractedBudget?: string | null;
+  status?: string;
+}): string {
+  const db = getDb();
+  const id = lead.id || `lead_${lead.accountId}_${lead.instagramUser.toLowerCase()}`;
+  const now = new Date().toISOString();
+
+  db.prepare(`
+    INSERT INTO leads (id, account_id, instagram_user, intent, initial_message, extracted_budget, status, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(id) DO UPDATE SET
+      intent           = excluded.intent,
+      initial_message  = COALESCE(excluded.initial_message, leads.initial_message),
+      extracted_budget = COALESCE(excluded.extracted_budget, leads.extracted_budget),
+      updated_at       = excluded.updated_at
+  `).run(
+    id,
+    lead.accountId,
+    lead.instagramUser,
+    lead.intent,
+    lead.initialMessage ?? null,
+    lead.extractedBudget ?? null,
+    lead.status || 'NEW',
+    now,
+    now
+  );
+
+  return id;
+}
+
+/**
+ * Fetch leads with optional account or status filtering.
+ */
+export function getLeads(filters?: { accountId?: string; status?: string }): LeadRow[] {
+  const db = getDb();
+  if (filters?.accountId && filters?.status) {
+    return db.prepare('SELECT * FROM leads WHERE account_id = ? AND status = ? ORDER BY updated_at DESC')
+      .all(filters.accountId, filters.status) as LeadRow[];
+  }
+  if (filters?.accountId) {
+    return db.prepare('SELECT * FROM leads WHERE account_id = ? ORDER BY updated_at DESC')
+      .all(filters.accountId) as LeadRow[];
+  }
+  if (filters?.status) {
+    return db.prepare('SELECT * FROM leads WHERE status = ? ORDER BY updated_at DESC')
+      .all(filters.status) as LeadRow[];
+  }
+  return db.prepare('SELECT * FROM leads ORDER BY updated_at DESC LIMIT 200').all() as LeadRow[];
+}
+
+/**
+ * Update the status of a lead (e.g. NEW, CONTACTED, QUALIFIED, CLOSED, ARCHIVED).
+ */
+export function updateLeadStatus(id: string, status: string): boolean {
+  const db = getDb();
+  const res = db.prepare(`
+    UPDATE leads SET status = ?, updated_at = datetime('now') WHERE id = ?
+  `).run(status, id);
+  return res.changes > 0;
+}
+
+/**
+ * Prune historical logs and interaction deduplication records beyond retention days.
+ */
+export function pruneOldData(daysToKeepLogs: number = 14, daysToKeepInteractions: number = 60): {
+  logsDeleted: number;
+  interactionsDeleted: number;
+} {
+  const db = getDb();
+  const logsRes = db.prepare(`
+    DELETE FROM account_logs WHERE created_at < datetime('now', '-' || ? || ' days')
+  `).run(daysToKeepLogs);
+
+  const interactRes = db.prepare(`
+    DELETE FROM interactions WHERE interacted_at < datetime('now', '-' || ? || ' days')
+  `).run(daysToKeepInteractions);
+
+  Logger.info(`[DB Maintenance] Pruned ${logsRes.changes} log(s) and ${interactRes.changes} interaction(s)`);
+  checkpointWal();
+
+  return {
+    logsDeleted: logsRes.changes,
+    interactionsDeleted: interactRes.changes,
+  };
+}
+
+/**
+ * Checkpoint and truncate the SQLite Write-Ahead Log (WAL) to reclaim disk space.
+ */
+export function checkpointWal(): void {
+  const db = getDb();
+  try {
+    db.pragma('wal_checkpoint(TRUNCATE)');
+    Logger.info('[DB Maintenance] SQLite WAL checkpointed and truncated');
+  } catch (err: any) {
+    Logger.warn(`[DB Maintenance] WAL checkpoint warning: ${err.message}`);
+  }
 }

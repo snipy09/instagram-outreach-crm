@@ -70,7 +70,7 @@ export class AccountWorker {
         path.join(config.paths.dataDir, 'accounts', this.accountId, 'stats.json')
       );
 
-      this.engine = new BrowserEngine(this.accountId);
+      this.engine = new BrowserEngine(this.accountId, acc?.proxy, acc?.deviceProfile);
 
       // Keep SQLite in step with disk so FK-bound quota writes succeed.
       upsertAccountRow({
@@ -81,6 +81,12 @@ export class AccountWorker {
         enabled: true,
         status: 'RUNNING',
         accountContext,
+        targetHashtags: hashtags,
+        proxy: acc?.proxy,
+        deviceProfile: acc?.deviceProfile,
+        totpSecret: acc?.totpSecret,
+        warmupEnabled: acc?.warmupEnabled,
+        warmupStartedAt: acc?.warmupStartedAt,
       });
 
       this.engineWorker = new EngineWorker(
@@ -90,7 +96,8 @@ export class AccountWorker {
         logger,
         brain,
         safetyProfile,
-        hashtags
+        hashtags,
+        acc?.totpSecret
       );
 
       // The action loop runs until stop(); don't await it or startAccount()

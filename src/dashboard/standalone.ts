@@ -6,7 +6,8 @@ import chalk from 'chalk';
 import { config, profiles } from '../config';
 import { AccountRegistry } from '../accounts/registry';
 import { WorkerManager } from '../workers/manager';
-import { getDb, QuotaRow } from '../storage/db';
+import { getDb, QuotaRow, getLeads, updateLeadStatus, pruneOldData } from '../storage/db';
+import { ActionQueue } from '../queue/scheduler';
 
 const app = express();
 app.use(cors());
@@ -91,6 +92,58 @@ app.get('/api/dm/activity', (req, res) => {
       ORDER BY created_at DESC LIMIT 200
     `).all();
     res.json({ activity: rows, count: rows.length });
+  } catch (e: any) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+// GET /api/leads - Inbound CRM leads table
+app.get('/api/leads', (req, res) => {
+  try {
+    const accountId = req.query.accountId as string | undefined;
+    const status = req.query.status as string | undefined;
+    const leads = getLeads({ accountId, status });
+    res.json({ leads, count: leads.length });
+  } catch (e: any) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+// PATCH /api/leads/:id - Update status of an inbound lead (e.g. CONTACTED, CLOSED)
+app.patch('/api/leads/:id', (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
+    if (!status) return res.status(400).json({ error: 'status is required' });
+    const ok = updateLeadStatus(id, status);
+    if (!ok) return res.status(404).json({ error: 'Lead not found' });
+    res.json({ message: 'Lead updated', id, status });
+  } catch (e: any) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+// POST /api/jobs - Enqueue custom action job
+app.post('/api/jobs', (req, res) => {
+  try {
+    const { type, payload, accountId } = req.body;
+    if (!type) return res.status(400).json({ error: 'type is required' });
+    const jobId = ActionQueue.enqueue(type, payload || {});
+    if (accountId) {
+      ActionQueue.updateStatus(jobId, 'QUEUED', accountId);
+    }
+    res.status(201).json({ message: 'Job enqueued', jobId });
+  } catch (e: any) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+// POST /api/maintenance/prune - Prune old logs & checkpoint WAL
+app.post('/api/maintenance/prune', (req, res) => {
+  try {
+    const days = typeof req.body?.days === 'number' ? req.body.days : 14;
+    const result = pruneOldData(days);
+    res.json({ message: 'Database retention maintenance completed', ...result });
   } catch (e: any) {
     res.status(500).json({ error: e.message });
   }
