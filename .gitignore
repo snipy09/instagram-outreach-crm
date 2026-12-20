@@ -15,5 +15,10 @@ data/
 *.db-shm
 
 *.log
+*.zip
+*.txt
+*.csv
+*.xlsx
+GEMINI.md
 .DS_Store
 Thumbs.db

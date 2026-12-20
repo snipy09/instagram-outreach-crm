@@ -1,4 +1,6 @@
 @echo off
+setlocal
+cd /d "%~dp0"
 echo ===========================================
 echo INSTAGRAM AI AUTOPILOT - INSTALLATION
 echo ===========================================
@@ -11,6 +13,6 @@ call npx playwright install chromium
 
 echo ===========================================
 echo INSTALLATION COMPLETE!
-echo Next steps: Run "2-Login.bat"
+echo Next steps: Run "5-Dashboard.bat", add an account, and use its Log In button.
 echo ===========================================
 pause
