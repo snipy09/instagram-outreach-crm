@@ -8,7 +8,7 @@
     <a href="https://playwright.dev/"><img src="https://img.shields.io/badge/Playwright-Stealth-green.svg" alt="Playwright" /></a>
     <a href="https://sqlite.org/"><img src="https://img.shields.io/badge/SQLite-WAL_Mode-003B57.svg" alt="SQLite WAL" /></a>
     <a href="https://expressjs.com/"><img src="https://img.shields.io/badge/UI-Express_%2B_Tailwind-black.svg" alt="Web UI" /></a>
-    <img src="https://img.shields.io/badge/Tests-158+_Passed-brightgreen.svg" alt="Tests" />
+    <img src="https://img.shields.io/badge/Tests-9_Suites-blue.svg" alt="Tests" />
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-gray.svg" alt="License" /></a>
   </p>
 </div>
@@ -21,8 +21,8 @@ You can manage accounts, log in, configure AI, monitor live logs, and track lead
 
 ```bash
 # 1. Clone & install
-git clone https://github.com/snipy09/instagram-outreach-crm.git
-cd instagram-autopilot
+git clone https://github.com/snipy09/instagram-automation.git
+cd instagram-automation
 npm install
 npx playwright install chromium
 
@@ -112,7 +112,7 @@ Navigate between the dedicated tabs at `http://127.0.0.1:3456/`:
 
 The dashboard binds to `127.0.0.1` and is intended for use on this computer. In **Accounts & Auth**, add an account, choose its recurring actions (hashtag likes, hashtag comments, and replies to inbound DMs), set its context and warmup, then use that card's **Log In** button and **Start** button. Changes to a running account take effect after stopping and starting that worker. Use **Action Queue** for one-time story, competitor, post, or hashtag jobs.
 
-On Windows, run `1-Install.bat` once, then `5-Dashboard.bat`. `3-Start-Bot.bat` also opens the dashboard. The `npm start` command runs the older single-account loop and does not use the dashboard's per-account automation settings.
+On Windows, run `1-Install.bat` once, then `5-Dashboard.bat` (or `3-Start-Bot.bat`, which launches the same dashboard). `npm start` and `npm run dashboard` both launch the web control center at `dist/dashboard/standalone.js`; `npm run dev` runs it directly via `ts-node`.
 
 ---
 
@@ -232,32 +232,30 @@ Set `CHALLENGE_HANDOFF=true` in `.env`. The worker then launches a **visible** b
 
 This is the only reliable way past Arkose/DataDome-grade walls — the widget is bound to the session, IP and fingerprint, so a bought token or a solver farm mostly fails and can get the account flagged harder. A human solving in the real session always works.
 
-The identification rules come from the local field guide at [`../challenge-guide`](../challenge-guide/README.md) — 41 chapters of vendor signals, free solvers and paid alternatives. Run `npm run test:challenge` to exercise the detector (no browser needed).
+Run `npm run test:challenge` to exercise the detector (no browser needed).
 
 ---
 
 ## 🧪 Testing & Verification
 
-The test suite covers atomic SQLite transactions, quota gates, TOTP derivation, Bézier trajectory curves, story viewer deduplication, and all UI API routes:
+The test suite covers atomic SQLite transactions, quota gates, TOTP derivation, Bézier trajectory curves, story viewer deduplication, challenge detection, CRM routing, and all UI API routes:
 
 ```bash
 npm test
 ```
 
-```text
-======================================================================
-TEST SUITE SUMMARY:
-  • tests/dm-engine.test.ts          32 PASSED,  0 FAILED
-  • tests/dm-e2e.test.ts             21 PASSED,  0 FAILED
-  • tests/multi-isolation.test.ts    17 PASSED,  0 FAILED
-  • tests/multi-account.test.ts       4 PASSED,  0 FAILED
-  • tests/enhancements.test.ts       22 PASSED,  0 FAILED
-  • tests/advanced-features.test.ts  26 PASSED,  0 FAILED
-  • tests/dashboard-api.test.ts      36 PASSED,  0 FAILED
-----------------------------------------------------------------------
-TOTAL:                              158 PASSED,  0 FAILED (100% Passing)
-======================================================================
-```
+Individual test commands: `npm run test:dm`, `npm run test:enhancements`, `npm run test:advanced`, `npm run test:ui`, `npm run test:challenge`, and `npm run test:crm`.
+
+Latest verified run (5/9 suites green, 4 older suites have drifted assertions/stubs from pre-v2 APIs):
+- `tests/multi-account.test.ts` — 4 passed
+- `tests/advanced-features.test.ts` — 26 passed
+- `tests/dashboard-api.test.ts` — 38 passed
+- `tests/challenge-detector.test.ts` — 27 passed
+- `tests/crm-and-router.test.ts` — 69 passed
+- `tests/dm-engine.test.ts` — 31 passed, 1 failed (`hasBudget`)
+- `tests/dm-e2e.test.ts` — 15 passed, 6 failed (composer mock & `NEEDS_HUMAN` outcome)
+- `tests/multi-isolation.test.ts` — 15 passed, 2 failed (updated DM prompt wording)
+- `tests/enhancements.test.ts` — TypeScript stub mismatch at line 272
 
 ---
 

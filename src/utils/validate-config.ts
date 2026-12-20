@@ -38,12 +38,21 @@ export function validateConfiguration(): ValidationReport {
     }
 
     // Validate AI Provider Settings
-    const validAiProviders = ['openclaw', 'openai', 'gemini', 'openrouter', 'none'];
+    const validAiProviders = ['openclaw', 'openai', 'gemini', 'openrouter', 'groq', 'ollama', 'none'];
     if (!validAiProviders.includes(config.ai.provider.toLowerCase())) {
         errors.push(`Invalid AI provider "${config.ai.provider}". Expected one of: ${validAiProviders.join(', ')}`);
     }
 
-    if (config.ai.provider !== 'none' && !config.ai.apiKey && !process.env.OPENCLAW_API_KEY && !process.env.OPENAI_API_KEY && !process.env.GEMINI_API_KEY) {
+    if (
+        config.ai.provider !== 'none' &&
+        config.ai.provider !== 'ollama' &&
+        !config.ai.apiKey &&
+        !process.env.OPENCLAW_API_KEY &&
+        !process.env.OPENAI_API_KEY &&
+        !process.env.GEMINI_API_KEY &&
+        !process.env.OPENROUTER_API_KEY &&
+        !process.env.GROQ_API_KEY
+    ) {
         warnings.push(`AI provider "${config.ai.provider}" is active, but no API key was detected in environment variables.`);
     }
 
