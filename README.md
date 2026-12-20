@@ -21,7 +21,7 @@ You can manage accounts, log in, configure AI, monitor live logs, and track lead
 
 ```bash
 # 1. Clone & install
-git clone https://github.com/<your-username>/instagram-outreach-crm.git
+git clone https://github.com/snipy09/instagram-outreach-crm.git
 cd instagram-autopilot
 npm install
 npx playwright install chromium
