@@ -1,1486 +1,1801 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Instagram AutoPilot • Cloud Control Center</title>
+  <meta name="generator" content="ov.sk.engine.v2" />
+  <title>Outreach Studio CRM | Instagram Sales &amp; Outreach</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
-          colors: {
-            brand: { 500: '#6366f1', 600: '#4f46e5' },
-            dark: { 900: '#090d16', 800: '#0f172a', 700: '#1e293b', 600: '#334155' }
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
           }
         }
       }
     };
   </script>
-  <style>
-    body { background-color: #080c14; color: #cbd5e1; font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; }
-    .card-subtle { background: #131c31; border: 1px solid #24324d; }
-    .kanban-col { background: #0b1120; border: 1px solid #1e293b; border-radius: 10px; min-height: 520px; }
-    .lead-card { background: #131d33; border: 1px solid #243352; border-radius: 8px; transition: all 0.15s ease; }
-    .lead-card:hover { transform: translateY(-2px); border-color: #4f46e5; box-shadow: 0 4px 14px rgba(0,0,0,0.4); }
-    .tab-btn.active { background: #1e293b; color: #ffffff; border-color: #3b82f6; }
-    .log-terminal { height: 380px; overflow-y: auto; background: #050811; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-thumb { background: #27354f; border-radius: 3px; }
-    .toast { position: fixed; bottom: 20px; right: 20px; z-index: 100; transition: all 0.3s ease; }
-  </style>
+  <link rel="stylesheet" href="/styles.css" />
 </head>
-<body class="min-h-screen p-4 md:p-8">
-  <div class="max-w-7xl mx-auto space-y-6">
 
-    <!-- Top Header -->
-    <header class="flex flex-col md:flex-row justify-between items-start md:items-center pb-5 border-b border-dark-700 gap-4">
-      <div class="flex items-center space-x-3.5">
-        <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25">
-          <i class="fa-brands fa-instagram text-2xl"></i>
-        </div>
-        <div>
-          <div class="flex items-center gap-2.5">
-            <h1 class="text-xl font-bold text-white tracking-tight">Instagram AutoPilot</h1>
-            <span class="px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/30">Fleet OS</span>
-          </div>
-          <p class="text-xs text-slate-400 mt-0.5">Autonomous Multi-Account Growth, AI Qualification & Stealth Telemetry</p>
-        </div>
-      </div>
+<body class="bg-[#050414] text-slate-100 antialiased selection:bg-purple-500/30 selection:text-white">
+  <canvas id="liquid-shader-bg"></canvas>
 
-      <div class="flex flex-wrap items-center gap-2.5">
-        <div class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span id="header-status">Daemon Online</span>
-        </div>
-        <button onclick="refreshData()" class="px-3 py-1.5 rounded-lg text-xs bg-dark-700 hover:bg-dark-600 text-slate-300 border border-dark-600 transition flex items-center gap-1.5">
-          <i class="fa-solid fa-rotate text-[11px]"></i> Refresh
-        </button>
-        <button onclick="openAddAccountModal()" class="px-3.5 py-1.5 rounded-lg text-xs bg-indigo-600 hover:bg-indigo-500 text-white font-medium transition flex items-center gap-1.5 shadow-lg shadow-indigo-600/20">
-          <i class="fa-solid fa-plus text-[11px]"></i> Add Account
-        </button>
-      </div>
-    </header>
-
-    <!-- Global Key Metric Cards -->
-    <div class="grid grid-cols-2 md:grid-cols-5 gap-3.5">
-      <div class="card p-4">
-        <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1 flex items-center justify-between">
-          <span>Active Workers</span>
-          <i class="fa-solid fa-robot text-indigo-400"></i>
-        </div>
-        <div class="text-2xl font-bold text-white" id="stat-active-workers">0</div>
-        <div class="text-[11px] text-slate-500 mt-1" id="stat-total-accounts">0 accounts configured</div>
-      </div>
-      <div class="card p-4">
-        <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1 flex items-center justify-between">
-          <span>Likes Today</span>
-          <i class="fa-solid fa-heart text-rose-400"></i>
-        </div>
-        <div class="text-2xl font-bold text-white" id="stat-likes-today">0</div>
-        <div class="text-[11px] text-slate-500 mt-1">Across all accounts</div>
-      </div>
-      <div class="card p-4">
-        <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1 flex items-center justify-between">
-          <span>Comments Today</span>
-          <i class="fa-solid fa-comment text-sky-400"></i>
-        </div>
-        <div class="text-2xl font-bold text-white" id="stat-comments-today">0</div>
-        <div class="text-[11px] text-slate-500 mt-1">Contextual AI generated</div>
-      </div>
-      <div class="card p-4">
-        <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1 flex items-center justify-between">
-          <span>DMs Sent Today</span>
-          <i class="fa-solid fa-paper-plane text-emerald-400"></i>
-        </div>
-        <div class="text-2xl font-bold text-white" id="stat-dms-today">0</div>
-        <div class="text-[11px] text-slate-500 mt-1">Quota gated replies</div>
-      </div>
-      <div class="card p-4">
-        <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1 flex items-center justify-between">
-          <span>Qualified Leads</span>
-          <i class="fa-solid fa-fire text-amber-400"></i>
-        </div>
-        <div class="text-2xl font-bold text-amber-400" id="stat-leads-count">0</div>
-        <div class="text-[11px] text-slate-500 mt-1">In CRM Pipeline</div>
-      </div>
-    </div>
-
-    <!-- Main Navigation Tabs -->
-    <div class="flex flex-wrap items-center border-b border-dark-700 gap-1 text-sm font-medium">
-      <button onclick="switchTab('accounts')" id="tab-btn-accounts" class="tab-btn active px-4 py-2.5 rounded-t-lg border-b-2 border-indigo-500 transition flex items-center gap-2">
-        <i class="fa-solid fa-users text-xs"></i> Accounts & Auth
-      </button>
-      <button onclick="switchTab('ai')" id="tab-btn-ai" class="tab-btn px-4 py-2.5 rounded-t-lg border-b-2 border-transparent text-slate-400 hover:text-white transition flex items-center gap-2">
-        <i class="fa-solid fa-brain text-xs"></i> AI Integration & Studio
-      </button>
-      <button onclick="switchTab('crm')" id="tab-btn-crm" class="tab-btn px-4 py-2.5 rounded-t-lg border-b-2 border-transparent text-slate-400 hover:text-white transition flex items-center gap-2">
-        <i class="fa-solid fa-address-book text-xs"></i> Lead CRM Pipeline
-      </button>
-      <button onclick="switchTab('queue')" id="tab-btn-queue" class="tab-btn px-4 py-2.5 rounded-t-lg border-b-2 border-transparent text-slate-400 hover:text-white transition flex items-center gap-2">
-        <i class="fa-solid fa-list-check text-xs"></i> Action Queue
-      </button>
-      <button onclick="switchTab('logs')" id="tab-btn-logs" class="tab-btn px-4 py-2.5 rounded-t-lg border-b-2 border-transparent text-slate-400 hover:text-white transition flex items-center gap-2">
-        <i class="fa-solid fa-terminal text-xs"></i> Live Logs
-      </button>
-      <button onclick="switchTab('system')" id="tab-btn-system" class="tab-btn px-4 py-2.5 rounded-t-lg border-b-2 border-transparent text-slate-400 hover:text-white transition flex items-center gap-2">
-        <i class="fa-solid fa-sliders text-xs"></i> Maintenance & System
-      </button>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- TAB 1: ACCOUNTS & AUTHENTICATION MANAGER                              -->
-    <!-- ===================================================================== -->
-    <div id="tab-content-accounts" class="space-y-4">
-      <div class="flex justify-between items-center">
-        <div>
-          <h2 class="text-base font-semibold text-white">Managed Accounts Fleet</h2>
-          <p class="text-xs text-slate-400">Quarantined browser profiles, independent proxies, and live quota tracking</p>
-        </div>
-        <button onclick="openAddAccountModal()" class="px-3 py-1.5 rounded-lg text-xs bg-indigo-600 hover:bg-indigo-500 text-white font-medium transition flex items-center gap-1.5">
-          <i class="fa-solid fa-plus text-[11px]"></i> Add Account
-        </button>
-      </div>
-
-      <div id="accounts-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <!-- Rendered dynamically via JavaScript -->
-      </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- TAB 2: AI INTEGRATION & INTERACTIVE STUDIO                            -->
-    <!-- ===================================================================== -->
-    <div id="tab-content-ai" class="space-y-6 hidden">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- Global AI Settings -->
-        <div class="card p-5 space-y-4">
-          <div class="flex items-center justify-between pb-3 border-b border-dark-700">
-            <div>
-              <h2 class="text-base font-semibold text-white flex items-center gap-2">
-                <i class="fa-solid fa-gear text-indigo-400"></i> AI Provider & API Integration
-              </h2>
-              <p class="text-xs text-slate-400 mt-0.5">Configure LLM backend provider, credentials, and persona instructions</p>
+  <div class="relative z-10 flex min-h-screen">
+    <!-- Left Collapsible Sidebar -->
+    <aside id="app-sidebar"
+      class="glass-sidebar w-[252px] shrink-0 hidden lg:flex flex-col justify-between sticky top-0 h-screen p-3.5 transition-all duration-200 z-30">
+      <div class="space-y-5">
+        <!-- Brand Header -->
+        <div class="flex items-center justify-between px-1.5 pt-1">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl btn-cue flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
             </div>
-            <span id="ai-active-badge" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/30">OpenAI</span>
-          </div>
-
-          <form id="ai-config-form" onsubmit="saveAiConfig(event)" class="space-y-3.5">
-            <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1">AI Provider</label>
-              <select id="ai-provider-select" class="w-full px-3 py-2 rounded-lg bg-dark-900 border border-dark-600 text-sm text-white focus:outline-none focus:border-indigo-500">
-                <option value="openai">OpenAI (GPT-4o, GPT-4o-mini)</option>
-                <option value="gemini">Google Gemini (Gemini 2.0 Flash, 1.5 Pro)</option>
-                <option value="openrouter">OpenRouter (Multi-model aggregator)</option>
-                <option value="openclaw">OpenClaw (Local AI Gateway)</option>
-                <option value="ollama">Ollama (Local Offline LLM)</option>
-                <option value="none">None (Disabled)</option>
-              </select>
-            </div>
-
-            <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1">Model Name</label>
-              <input type="text" id="ai-model-input" placeholder="e.g. gpt-4o-mini or gemini-2.0-flash" class="w-full px-3 py-2 rounded-lg bg-dark-900 border border-dark-600 text-sm text-white focus:outline-none focus:border-indigo-500" />
-            </div>
-
-            <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1 flex justify-between">
-                <span>API Key</span>
-                <span id="ai-has-key" class="text-[10px] text-emerald-400 font-normal"></span>
-              </label>
-              <input type="password" id="ai-key-input" placeholder="Enter API key (leave blank to keep existing)" class="w-full px-3 py-2 rounded-lg bg-dark-900 border border-dark-600 text-sm text-white focus:outline-none focus:border-indigo-500" />
-            </div>
-
-            <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1">Default Persona / Tone Instruction</label>
-              <textarea id="ai-tone-input" rows="3" placeholder="e.g. Act as a friendly, supportive creator. Keep comments short (1-2 sentences), genuine." class="w-full px-3 py-2 rounded-lg bg-dark-900 border border-dark-600 text-sm text-white focus:outline-none focus:border-indigo-500"></textarea>
-            </div>
-
-            <button type="submit" class="w-full py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs transition shadow-md shadow-indigo-600/20">
-              Save AI Configuration
-            </button>
-          </form>
-        </div>
-
-        <!-- Interactive AI Test Studio -->
-        <div class="card p-5 space-y-4">
-          <div class="flex items-center justify-between pb-3 border-b border-dark-700">
-            <div>
-              <h2 class="text-base font-semibold text-white flex items-center gap-2">
-                <i class="fa-solid fa-flask text-emerald-400"></i> Interactive Live Studio
-              </h2>
-              <p class="text-xs text-slate-400 mt-0.5">Test real-time generation and intent classification against your configured AI</p>
-            </div>
-            <span class="text-xs text-slate-500">Live API Test</span>
-          </div>
-
-          <div class="space-y-3.5">
-            <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1">Test Task</label>
-              <div class="grid grid-cols-3 gap-2">
-                <button type="button" onclick="setAiTestTask('comment')" id="task-btn-comment" class="py-1.5 rounded-lg text-xs font-medium bg-dark-700 text-white border border-indigo-500 transition">Comment Generator</button>
-                <button type="button" onclick="setAiTestTask('classify_dm')" id="task-btn-classify_dm" class="py-1.5 rounded-lg text-xs font-medium bg-dark-900 text-slate-400 border border-dark-600 transition">DM Classifier</button>
-                <button type="button" onclick="setAiTestTask('dm_reply')" id="task-btn-dm_reply" class="py-1.5 rounded-lg text-xs font-medium bg-dark-900 text-slate-400 border border-dark-600 transition">DM Reply</button>
+            <div class="sidebar-hide-collapsed min-w-0">
+              <div id="brand-name-display" class="font-bold text-sm text-white tracking-tight truncate">Outreach Studio
+                CRM
               </div>
-            </div>
-
-            <div id="ai-test-input-container" class="space-y-2.5">
-              <div>
-                <label id="ai-test-label-1" class="block text-xs font-medium text-slate-300 mb-1">Post Caption</label>
-                <textarea id="ai-test-input-1" rows="2" class="w-full px-3 py-2 rounded-lg bg-dark-900 border border-dark-600 text-sm text-white focus:outline-none focus:border-indigo-500">Just launched our new product after 6 months of intense building! Let me know what you think.</textarea>
-              </div>
-              <div>
-                <label id="ai-test-label-2" class="block text-xs font-medium text-slate-300 mb-1">Target Username</label>
-                <input type="text" id="ai-test-input-2" value="founder_alex" class="w-full px-3 py-2 rounded-lg bg-dark-900 border border-dark-600 text-sm text-white focus:outline-none focus:border-indigo-500" />
-              </div>
-            </div>
-
-            <button onclick="runAiTest()" id="ai-test-run-btn" class="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs transition flex items-center justify-center gap-2">
-              <i class="fa-solid fa-play text-[11px]"></i> Run Live AI Test
-            </button>
-
-            <!-- Test Output Box -->
-            <div id="ai-test-output-box" class="p-3.5 rounded-lg bg-dark-900 border border-dark-700 min-h-[120px] text-xs space-y-2">
-              <div class="text-slate-500 italic">Click 'Run Live AI Test' to execute prompt through your AI API...</div>
+              <div id="brand-tagline-display" class="text-[11px] text-purple-300/80 truncate">Outreach CRM</div>
             </div>
           </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- TAB 3: LEAD CRM KANBAN PIPELINE                                       -->
-    <!-- ===================================================================== -->
-    <div id="tab-content-crm" class="space-y-4 hidden">
-      <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
-        <div>
-          <h2 class="text-base font-semibold text-white">Inbound Lead Pipeline (Mini-CRM)</h2>
-          <p class="text-xs text-slate-400">Classified inbound direct messages, deal values, and operator handoffs</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <select id="crm-filter-account" onchange="renderCrmLeads()" class="px-3 py-1.5 rounded-lg bg-dark-900 border border-dark-600 text-xs text-white">
-            <option value="">All Accounts</option>
-          </select>
-          <button onclick="openAddLeadModal()" class="px-3 py-1.5 rounded-lg text-xs bg-indigo-600 hover:bg-indigo-500 text-white font-medium transition flex items-center gap-1.5">
-            <i class="fa-solid fa-plus text-[11px]"></i> Add Lead
+          <button onclick="toggleSidebar()" title="Collapse sidebar"
+            class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
           </button>
         </div>
+
+        <!-- Primary Navigation -->
+        <nav class="space-y-1" aria-label="Main CRM Navigation">
+          <button class="nav-item active" data-view="overview" onclick="switchView('overview')">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="3" y="3" width="7" height="9" rx="1.5" />
+              <rect x="14" y="3" width="7" height="5" rx="1.5" />
+              <rect x="14" y="12" width="7" height="9" rx="1.5" />
+              <rect x="3" y="16" width="7" height="5" rx="1.5" />
+            </svg>
+            <span class="nav-label truncate">Dashboard</span>
+          </button>
+
+          <button class="nav-item" data-view="crm" onclick="switchView('crm')">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+            <span class="nav-label truncate flex-1">Leads</span>
+            <span id="badge-crm-total"
+              class="nav-badge pill bg-purple-500/20 text-purple-200 border border-purple-400/25 tabular-nums">0</span>
+          </button>
+
+          <button class="nav-item" data-view="inbox" onclick="switchView('inbox')">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </svg>
+            <span class="nav-label truncate flex-1">Inbox</span>
+            <span id="badge-inbox-action"
+              class="nav-badge pill bg-amber-500/20 text-amber-200 border border-amber-400/25 tabular-nums">0</span>
+          </button>
+
+          <button class="nav-item" data-view="accounts" onclick="switchView('accounts')">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="2" y="3" width="20" height="14" rx="2" />
+              <line x1="8" y1="21" x2="16" y2="21" />
+              <line x1="12" y1="17" x2="12" y2="21" />
+            </svg>
+            <span class="nav-label truncate flex-1">Accounts</span>
+            <span id="badge-accounts-active"
+              class="nav-badge pill bg-emerald-500/20 text-emerald-200 border border-emerald-400/25 tabular-nums">0</span>
+          </button>
+
+          <button class="nav-item" data-view="ai" onclick="switchView('ai')">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 2a4 4 0 0 1 4 4v2a4 4 0 0 1-8 0V6a4 4 0 0 1 4-4z" />
+              <path d="M16 14v1a4 4 0 0 1-8 0v-1" />
+              <path d="M12 19v3M8 22h8" />
+              <circle cx="12" cy="7" r="1" />
+            </svg>
+            <span class="nav-label truncate flex-1">Messaging &amp; Models</span>
+          </button>
+
+          <button class="nav-item" data-view="console" onclick="switchView('console')">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <polyline points="4 17 10 11 4 5" />
+              <line x1="12" y1="19" x2="20" y2="19" />
+            </svg>
+            <span class="nav-label truncate flex-1">Activity Log</span>
+          </button>
+
+          <button class="nav-item" data-view="settings" onclick="switchView('settings')">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="3" />
+              <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+            <span class="nav-label truncate flex-1">Settings</span>
+          </button>
+        </nav>
       </div>
 
-      <!-- 5-Stage Kanban Board -->
-      <div class="grid grid-cols-1 md:grid-cols-5 gap-3.5">
-        <div class="kanban-col p-3 space-y-3" id="col-NEW">
-          <div class="flex items-center justify-between pb-2 border-b border-dark-700">
-            <span class="text-xs font-bold text-sky-400 flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-sky-400"></span> NEW INBOUND
-            </span>
-            <span class="px-2 py-0.5 rounded text-[10px] bg-dark-700 text-slate-300 font-semibold" id="badge-NEW">0</span>
+      <!-- Bottom Sidebar Shield & CTA -->
+      <div class="space-y-3 sidebar-hide-collapsed">
+        <div class="glass-subtle p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Account Health</span>
+            <span id="sidebar-shield-status" class="w-2 h-2 rounded-full bg-emerald-400"></span>
           </div>
-          <div class="space-y-2.5 overflow-y-auto max-h-[600px]" id="cards-NEW"></div>
+          <div id="sidebar-window-label" class="text-xs font-medium text-slate-200">Checking schedule...</div>
+          <div class="text-[11px] text-slate-400 flex justify-between">
+            <span>Browser Profiles</span>
+            <span class="text-emerald-300 font-semibold">Isolated</span>
+          </div>
         </div>
 
-        <div class="kanban-col p-3 space-y-3" id="col-CONTACTED">
-          <div class="flex items-center justify-between pb-2 border-b border-dark-700">
-            <span class="text-xs font-bold text-indigo-400 flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-indigo-400"></span> CONTACTED
-            </span>
-            <span class="px-2 py-0.5 rounded text-[10px] bg-dark-700 text-slate-300 font-semibold" id="badge-CONTACTED">0</span>
-          </div>
-          <div class="space-y-2.5 overflow-y-auto max-h-[600px]" id="cards-CONTACTED"></div>
-        </div>
-
-        <div class="kanban-col p-3 space-y-3" id="col-QUALIFIED">
-          <div class="flex items-center justify-between pb-2 border-b border-dark-700">
-            <span class="text-xs font-bold text-amber-400 flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-amber-400"></span> QUALIFIED
-            </span>
-            <span class="px-2 py-0.5 rounded text-[10px] bg-dark-700 text-slate-300 font-semibold" id="badge-QUALIFIED">0</span>
-          </div>
-          <div class="space-y-2.5 overflow-y-auto max-h-[600px]" id="cards-QUALIFIED"></div>
-        </div>
-
-        <div class="kanban-col p-3 space-y-3" id="col-CALL_BOOKED">
-          <div class="flex items-center justify-between pb-2 border-b border-dark-700">
-            <span class="text-xs font-bold text-purple-400 flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-purple-400"></span> CALL BOOKED
-            </span>
-            <span class="px-2 py-0.5 rounded text-[10px] bg-dark-700 text-slate-300 font-semibold" id="badge-CALL_BOOKED">0</span>
-          </div>
-          <div class="space-y-2.5 overflow-y-auto max-h-[600px]" id="cards-CALL_BOOKED"></div>
-        </div>
-
-        <div class="kanban-col p-3 space-y-3" id="col-CLOSED">
-          <div class="flex items-center justify-between pb-2 border-b border-dark-700">
-            <span class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-emerald-400"></span> WON / CLOSED
-            </span>
-            <span class="px-2 py-0.5 rounded text-[10px] bg-dark-700 text-slate-300 font-semibold" id="badge-CLOSED">0</span>
-          </div>
-          <div class="space-y-2.5 overflow-y-auto max-h-[600px]" id="cards-CLOSED"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- TAB 4: ACTION QUEUE                                                   -->
-    <!-- ===================================================================== -->
-    <div id="tab-content-queue" class="space-y-4 hidden">
-      <div class="flex justify-between items-center">
-        <div>
-          <h2 class="text-base font-semibold text-white">Central Action Queue</h2>
-          <p class="text-xs text-slate-400">Targeted actions dispatched to account workers</p>
-        </div>
-        <button onclick="openEnqueueJobModal()" class="px-3 py-1.5 rounded-lg text-xs bg-indigo-600 hover:bg-indigo-500 text-white font-medium transition flex items-center gap-1.5">
-          <i class="fa-solid fa-plus text-[11px]"></i> Enqueue Custom Action
+        <button onclick="openConnectAccountModal()"
+          class="w-full py-2.5 px-3 rounded-xl btn-cue text-xs flex items-center justify-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          <span>Add Account</span>
         </button>
       </div>
+    </aside>
 
-      <div class="card overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-dark-900 border-b border-dark-700 text-slate-400 uppercase text-[10px] font-semibold">
-              <tr>
-                <th class="py-3 px-4">Job ID</th>
-                <th class="py-3 px-4">Action Type</th>
-                <th class="py-3 px-4">Target / Payload</th>
-                <th class="py-3 px-4">Assigned Account</th>
-                <th class="py-3 px-4">Status</th>
-                <th class="py-3 px-4">Created</th>
-                <th class="py-3 px-4 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="jobs-table-body" class="divide-y divide-dark-700">
-              <!-- Rendered via JavaScript -->
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
+    <!-- Main Content Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Sticky Frosted Command Topbar -->
+      <header
+        class="glass-topbar sticky top-0 z-20 px-4 md:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0 flex-1 max-w-xl">
+          <!-- Mobile Nav Toggle -->
+          <button onclick="toggleMobileNav()" class="lg:hidden p-2 rounded-lg btn-ghost" aria-label="Open menu">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
 
-    <!-- ===================================================================== -->
-    <!-- TAB 5: UNIFIED REAL-TIME LOGS                                         -->
-    <!-- ===================================================================== -->
-    <div id="tab-content-logs" class="space-y-4 hidden">
-      <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
-        <div>
-          <h2 class="text-base font-semibold text-white">Live System Logs</h2>
-          <p class="text-xs text-slate-400">Streamed execution telemetry, anti-ban pacing events, and API activity</p>
+          <div class="relative flex-1 max-w-md">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input id="global-search-input" type="text" placeholder="Search leads, usernames, niches, notes... (Ctrl+K)"
+              class="field-glass w-full pl-9 pr-14 py-1.5 text-xs" />
+            <span
+              class="hidden sm:inline-block absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 border border-white/15 rounded px-1.5 py-0.5">Ctrl+K</span>
+          </div>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="log-account-filter" onchange="fetchLogs()" class="px-2.5 py-1.5 rounded-lg bg-dark-900 border border-dark-600 text-xs text-white">
-            <option value="">All Accounts</option>
-          </select>
-          <select id="log-level-filter" onchange="fetchLogs()" class="px-2.5 py-1.5 rounded-lg bg-dark-900 border border-dark-600 text-xs text-white">
-            <option value="">All Levels</option>
-            <option value="info">INFO</option>
-            <option value="warn">WARN</option>
-            <option value="error">ERROR</option>
-            <option value="success">SUCCESS</option>
-          </select>
-          <input type="text" id="log-search-input" onkeyup="filterLogsLocally()" placeholder="Filter text..." class="px-2.5 py-1.5 rounded-lg bg-dark-900 border border-dark-600 text-xs text-white w-32 focus:w-48 transition-all" />
-          <button onclick="fetchLogs()" class="px-3 py-1.5 rounded-lg text-xs bg-dark-700 hover:bg-dark-600 text-slate-300 border border-dark-600 transition">
-            <i class="fa-solid fa-rotate text-[10px]"></i>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <div id="sse-pulse-pill" class="pill bg-white/5 text-slate-300 border border-white/15">
+            <span id="sse-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="sse-label">Connecting...</span>
+          </div>
+
+          <div id="topbar-ist-pill"
+            class="pill bg-indigo-500/15 text-indigo-200 border border-indigo-400/25 tabular-nums">
+            00:00 IST
+          </div>
+
+          <button onclick="openImportLeadsModal()"
+            class="px-3 py-1.5 rounded-lg btn-ghost text-xs font-medium flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-3.5 h-3.5 text-purple-300" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>Import Leads</span>
+          </button>
+
+          <button onclick="safeBatchStart()"
+            class="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/30 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="5 3 19 12 5 21 5 3" />
+            </svg>
+            <span>Start Warmup</span>
+          </button>
+
+          <button onclick="organicStopAll()"
+            class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-400/25 text-xs font-medium flex items-center gap-1.5 cursor-pointer transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="6" width="12" height="12" rx="1.5" />
+            </svg>
+            <span>Pause All</span>
           </button>
         </div>
+      </header>
+
+      <!-- Mobile Quick Nav Drawer -->
+      <div id="mobile-nav-drawer" class="hidden lg:hidden glass-modal mx-4 mt-3 p-3 rounded-2xl space-y-1 z-30">
+        <button class="nav-item" onclick="switchView('overview'); toggleMobileNav()">Dashboard</button>
+        <button class="nav-item" onclick="switchView('crm'); toggleMobileNav()">Leads</button>
+        <button class="nav-item" onclick="switchView('inbox'); toggleMobileNav()">Inbox</button>
+        <button class="nav-item" onclick="switchView('accounts'); toggleMobileNav()">Accounts</button>
+        <button class="nav-item" onclick="switchView('ai'); toggleMobileNav()">Messaging &amp; Models</button>
+        <button class="nav-item" onclick="switchView('console'); toggleMobileNav()">Activity Log</button>
+        <button class="nav-item" onclick="switchView('settings'); toggleMobileNav()">Settings</button>
       </div>
 
-      <div class="card p-4">
-        <div id="log-terminal-output" class="log-terminal rounded-lg p-3 text-[11px] leading-relaxed space-y-1">
-          <div class="text-slate-500">Connecting to telemetry log stream...</div>
-        </div>
-      </div>
-    </div>
+      <!-- Views Container -->
+      <main class="flex-1 p-4 md:p-6 space-y-6 max-w-[1640px] w-full mx-auto">
 
-    <!-- ===================================================================== -->
-    <!-- TAB 6: MAINTENANCE & SYSTEM                                           -->
-    <!-- ===================================================================== -->
-    <div id="tab-content-system" class="space-y-6 hidden">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- DB Maintenance Card -->
-        <div class="card p-5 space-y-4">
-          <h2 class="text-base font-semibold text-white flex items-center gap-2">
-            <i class="fa-solid fa-database text-indigo-400"></i> SQLite WAL Hygiene & Pruning
-          </h2>
-          <p class="text-xs text-slate-400">Prune historical execution logs and deduplication records beyond retention days to keep SQLite performant.</p>
-
-          <div class="space-y-3 pt-2">
-            <div class="flex items-center justify-between text-xs">
-              <span class="text-slate-300">Log Retention Window:</span>
-              <span class="text-white font-medium">14 Days</span>
+        <!-- ================================================================
+             1. DASHBOARD OVERVIEW
+             ================================================================ -->
+        <section id="view-overview" class="view-section space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-bold text-white tracking-tight">Dashboard</h1>
+              <p class="text-xs text-slate-400">Today's outreach volume in IST, active account status, and deal
+                progress.</p>
             </div>
-            <div class="flex items-center justify-between text-xs">
-              <span class="text-slate-300">Interaction Dedupe Retention:</span>
-              <span class="text-white font-medium">60 Days</span>
-            </div>
-            <div class="flex items-center justify-between text-xs">
-              <span class="text-slate-300">Journal Mode:</span>
-              <span class="text-emerald-400 font-medium">WAL (Write-Ahead Logging)</span>
-            </div>
-
-            <div class="pt-3 flex gap-2.5">
-              <button onclick="triggerMaintenancePrune()" class="flex-1 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs transition">
-                <i class="fa-solid fa-broom mr-1.5"></i> Run 14-Day Prune & Truncate
-              </button>
-              <button onclick="triggerWalCheckpoint()" class="px-3 py-2 rounded-lg bg-dark-700 hover:bg-dark-600 text-slate-300 text-xs transition border border-dark-600">
-                <i class="fa-solid fa-compress mr-1"></i> Checkpoint WAL
-              </button>
+            <div class="flex items-center gap-2">
+              <span id="ov-date-badge" class="pill bg-white/5 text-slate-300 border border-white/10 tabular-nums">IST
+                Date: Today</span>
+              <div class="inline-flex p-0.5 rounded-lg bg-white/5 border border-white/10 text-xs">
+                <button id="scope-today-btn" onclick="setMetricScope('today')"
+                  class="px-2.5 py-1 rounded-md font-semibold bg-purple-600/40 text-white cursor-pointer">Today
+                  (IST)</button>
+                <button id="scope-lifetime-btn" onclick="setMetricScope('lifetime')"
+                  class="px-2.5 py-1 rounded-md font-medium text-slate-300 hover:text-white cursor-pointer">All-Time</button>
+              </div>
             </div>
           </div>
-        </div>
 
-        <!-- Safety Profiles Reference Card -->
-        <div class="card p-5 space-y-4">
-          <h2 class="text-base font-semibold text-white flex items-center gap-2">
-            <i class="fa-solid fa-shield-halved text-emerald-400"></i> Anti-Ban Safety Profiles
-          </h2>
-          <p class="text-xs text-slate-400">Enforced daily quotas and human pacing boundaries</p>
+          <!-- 5 Top KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3.5">
+            <div class="glass-card p-4">
+              <div class="flex items-center justify-between text-xs text-slate-400">
+                <span class="font-semibold uppercase tracking-wider text-[11px]">Active Accounts</span>
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              </div>
+              <div class="mt-2 flex items-baseline gap-2">
+                <span id="kpi-active-workers" class="text-2xl font-bold text-white tabular-nums">0</span>
+                <span id="kpi-total-accounts" class="text-xs text-slate-400 tabular-nums">/ 0 accounts</span>
+              </div>
+              <div id="kpi-fleet-sub" class="mt-1.5 text-[11px] text-slate-400">Reels today: 0</div>
+            </div>
 
-          <div class="space-y-2 text-xs">
-            <div class="card-subtle p-2.5 rounded-lg flex items-center justify-between">
-              <div>
-                <span class="font-bold text-emerald-400">SAFE</span>
-                <span class="text-[11px] text-slate-400 ml-2">New or precious accounts</span>
+            <div class="glass-card p-4">
+              <div class="flex items-center justify-between text-xs text-slate-400">
+                <span id="kpi-likes-title" class="font-semibold uppercase tracking-wider text-[11px]">Likes Today
+                  (IST)</span>
+                <svg class="w-4 h-4 text-rose-400" viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                </svg>
               </div>
-              <span class="text-slate-300">30 Likes · 10 Comments · 15 DMs</span>
+              <div class="mt-2 flex items-baseline gap-2">
+                <span id="kpi-likes-val" class="text-2xl font-bold text-white tabular-nums">0</span>
+                <span id="kpi-comments-inline" class="text-xs text-sky-300 tabular-nums">0 comments</span>
+              </div>
+              <div id="kpi-likes-sub" class="mt-1.5 text-[11px] text-slate-400 tabular-nums">All-time: 0 likes</div>
             </div>
-            <div class="card-subtle p-2.5 rounded-lg flex items-center justify-between">
-              <div>
-                <span class="font-bold text-sky-400">BALANCED</span>
-                <span class="text-[11px] text-slate-400 ml-2">Standard aged accounts</span>
+
+            <div class="glass-card-accent p-4">
+              <div class="flex items-center justify-between text-xs text-purple-200">
+                <span id="kpi-dms-title" class="font-semibold uppercase tracking-wider text-[11px]">Cold DMs
+                  Today</span>
+                <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2">
+                  <line x1="22" y1="2" x2="11" y2="13" />
+                  <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                </svg>
               </div>
-              <span class="text-slate-300">70 Likes · 25 Comments · 30 DMs</span>
+              <div class="mt-2 flex items-baseline gap-2">
+                <span id="kpi-cold-dms-val" class="text-2xl font-bold text-white tabular-nums">0</span>
+                <span id="kpi-inbox-replies-inline" class="text-xs text-emerald-300 tabular-nums">0 replies</span>
+              </div>
+              <div id="kpi-dms-sub" class="mt-1.5 text-[11px] text-purple-200/80 tabular-nums">All-time contacted: 0
+              </div>
             </div>
-            <div class="card-subtle p-2.5 rounded-lg flex items-center justify-between">
-              <div>
-                <span class="font-bold text-rose-400">ACTIVE</span>
-                <span class="text-[11px] text-slate-400 ml-2">High-trust seasoned fleet</span>
+
+            <div class="glass-card p-4">
+              <div class="flex items-center justify-between text-xs text-slate-400">
+                <span class="font-semibold uppercase tracking-wider text-[11px]">Reply Rate</span>
+                <svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                </svg>
               </div>
-              <span class="text-slate-300">150 Likes · 50 Comments · 60 DMs</span>
+              <div class="mt-2 flex items-baseline gap-2">
+                <span id="kpi-reply-rate" class="text-2xl font-bold text-white tabular-nums">0%</span>
+                <span id="kpi-queued-inline" class="text-xs text-slate-400 tabular-nums">0 queued</span>
+              </div>
+              <div id="kpi-followups-sub" class="mt-1.5 text-[11px] text-amber-300/90 tabular-nums">0 follow-ups due
+              </div>
+            </div>
+
+            <div class="glass-card p-4">
+              <div class="flex items-center justify-between text-xs text-slate-400">
+                <span class="font-semibold uppercase tracking-wider text-[11px]">Calls Booked &amp; Value</span>
+                <svg class="w-4 h-4 text-purple-300" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2">
+                  <rect x="3" y="4" width="18" height="18" rx="2" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+              </div>
+              <div class="mt-2 flex items-baseline gap-2">
+                <span id="kpi-calls-booked" class="text-2xl font-bold text-white tabular-nums">0</span>
+                <span id="kpi-interested-inline" class="text-xs text-emerald-300 tabular-nums">0 interested</span>
+              </div>
+              <div id="kpi-pipeline-value" class="mt-1.5 text-[11px] text-slate-400 tabular-nums">Open Deals: $0</div>
             </div>
           </div>
-        </div>
-      </div>
-    </div>
 
+          <!-- Charts Row: Cumulative Fleet Stock Chart + Funnel -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="glass-card p-5 lg:col-span-7 space-y-3.5">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span id="ov-chart-series-label"
+                      class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Account
+                      Activity</span>
+                    <span id="ov-chart-range-pill"
+                      class="pill bg-white/5 text-slate-300 border border-white/10">14D</span>
+                  </div>
+                  <div class="flex flex-wrap items-baseline gap-2.5 mt-1">
+                    <span id="ov-chart-headline"
+                      class="text-3xl font-extrabold text-white tabular-nums tracking-tight">0</span>
+                    <span id="ov-chart-delta"
+                      class="pill bg-emerald-500/15 text-emerald-300 border border-emerald-400/25 tabular-nums">+0 in
+                      14D</span>
+                    <span id="ov-chart-hover-label" class="text-xs text-slate-400 tabular-nums">Hover graph for exact
+                      breakdown</span>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <div id="ov-range-tabs"
+                    class="inline-flex p-0.5 rounded-lg bg-white/5 border border-white/10 text-xs">
+                    <button data-range="24h" onclick="setOvChartRange('24h')"
+                      class="px-2.5 py-1 rounded-md text-slate-300 hover:text-white cursor-pointer">24H</button>
+                    <button data-range="7d" onclick="setOvChartRange('7d')"
+                      class="px-2.5 py-1 rounded-md text-slate-300 hover:text-white cursor-pointer">7D</button>
+                    <button data-range="14d" onclick="setOvChartRange('14d')"
+                      class="px-2.5 py-1 rounded-md font-semibold bg-purple-600/40 text-white cursor-pointer">14D</button>
+                    <button data-range="30d" onclick="setOvChartRange('30d')"
+                      class="px-2.5 py-1 rounded-md text-slate-300 hover:text-white cursor-pointer">30D</button>
+                    <button data-range="all" onclick="setOvChartRange('all')"
+                      class="px-2.5 py-1 rounded-md text-slate-300 hover:text-white cursor-pointer">All</button>
+                  </div>
+
+                  <div id="ov-mode-tabs" class="inline-flex p-0.5 rounded-lg bg-white/5 border border-white/10 text-xs">
+                    <button data-mode="cumulative" onclick="setOvChartMode('cumulative')"
+                      class="px-2.5 py-1 rounded-md font-semibold bg-emerald-500/25 text-emerald-200 cursor-pointer">Curve</button>
+                    <button data-mode="bucket" onclick="setOvChartMode('bucket')"
+                      class="px-2.5 py-1 rounded-md text-slate-300 hover:text-white cursor-pointer">Period</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="ov-metric-tabs" class="flex flex-wrap gap-1.5 text-xs">
+                <button data-metric="total" onclick="setOvChartMetric('total')"
+                  class="px-3 py-1 rounded-full bg-purple-500/25 text-purple-100 border border-purple-400/40 font-semibold cursor-pointer">All
+                  Activity</button>
+                <button data-metric="likes" onclick="setOvChartMetric('likes')"
+                  class="px-3 py-1 rounded-full bg-white/5 text-slate-300 border border-white/10 hover:text-white cursor-pointer">Likes</button>
+                <button data-metric="reels" onclick="setOvChartMetric('reels')"
+                  class="px-3 py-1 rounded-full bg-white/5 text-slate-300 border border-white/10 hover:text-white cursor-pointer">Reels
+                  Watched</button>
+                <button data-metric="warmup" onclick="setOvChartMetric('warmup')"
+                  class="px-3 py-1 rounded-full bg-white/5 text-slate-300 border border-white/10 hover:text-white cursor-pointer">Warmup
+                  Time (min)</button>
+                <button data-metric="engage" onclick="setOvChartMetric('engage')"
+                  class="px-3 py-1 rounded-full bg-white/5 text-slate-300 border border-white/10 hover:text-white cursor-pointer">Comments
+                  &amp; Saves</button>
+                <button data-metric="dms" onclick="setOvChartMetric('dms')"
+                  class="px-3 py-1 rounded-full bg-white/5 text-slate-300 border border-white/10 hover:text-white cursor-pointer">Cold
+                  DMs</button>
+              </div>
+
+              <div id="ov-stock-chart-host" class="w-full h-[230px] relative select-none"></div>
+            </div>
+
+            <div class="glass-card p-5 lg:col-span-5 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h2 class="text-sm font-bold text-white">Deal Conversion</h2>
+                  <p class="text-[11px] text-slate-400">How prospects progress from import to a booked call.</p>
+                </div>
+                <button onclick="switchView('crm')"
+                  class="text-xs text-purple-300 hover:text-purple-200 font-medium cursor-pointer">View Leads →</button>
+              </div>
+              <div id="funnel-container" class="space-y-2.5"></div>
+            </div>
+          </div>
+
+          <!-- Account Activity + Model Status / Recent Logs -->
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+            <div class="glass-card p-5 xl:col-span-7 space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h2 class="text-sm font-bold text-white">Account Activity</h2>
+                  <p class="text-[11px] text-slate-400">Live status and remaining daily limits for every account.</p>
+                </div>
+                <button onclick="switchView('accounts')"
+                  class="text-xs text-purple-300 hover:text-purple-200 font-medium cursor-pointer">Accounts →</button>
+              </div>
+              <div id="live-fleet-matrix" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+            </div>
+
+            <div class="xl:col-span-5 space-y-4">
+              <!-- Writing Model Snapshot Card -->
+              <div class="glass-card p-4 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <h2 class="text-sm font-bold text-white">Reply Writer</h2>
+                  </div>
+                  <button onclick="switchView('ai')"
+                    class="text-xs text-purple-300 hover:text-purple-200 cursor-pointer">Configure →</button>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center">
+                  <div class="glass-subtle p-2">
+                    <div class="text-[10px] text-slate-400 uppercase">Primary</div>
+                    <div id="ov-ai-primary" class="text-xs font-semibold text-white truncate mt-0.5">Loading</div>
+                  </div>
+                  <div class="glass-subtle p-2">
+                    <div class="text-[10px] text-slate-400 uppercase">Last Used</div>
+                    <div id="ov-ai-last" class="text-xs font-semibold text-emerald-300 truncate mt-0.5">Ready</div>
+                  </div>
+                  <div class="glass-subtle p-2">
+                    <div class="text-[10px] text-slate-400 uppercase">Backup Switches</div>
+                    <div id="ov-ai-failovers" class="text-xs font-bold text-purple-300 tabular-nums mt-0.5">0</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live Stream Ticker -->
+              <div class="glass-card p-4 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <h2 class="text-sm font-bold text-white">Recent Activity</h2>
+                  <button onclick="switchView('console')"
+                    class="text-xs text-purple-300 hover:text-purple-200 cursor-pointer">View All →</button>
+                </div>
+                <div id="ov-live-logs" class="space-y-1.5 max-h-[250px] overflow-y-auto font-mono text-[11px] pr-1">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Session Elapsed & Total Warmup Time Tracker -->
+          <div class="glass-card p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-sm font-bold text-white">Account Hours &amp; Active Time</h2>
+                <p class="text-[11px] text-slate-400">Live session time alongside today and all-time hours per account.
+                  Click any account to view its report.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs tabular-nums">
+                <div class="glass-subtle px-3 py-1.5 rounded-lg border border-emerald-400/25 flex items-center gap-2">
+                  <span class="text-slate-400 text-[11px]">Active Sessions:</span>
+                  <span id="fleet-session-total" class="text-emerald-300 font-bold">00:00:00</span>
+                </div>
+                <div class="glass-subtle px-3 py-1.5 rounded-lg border border-sky-400/25 flex items-center gap-2">
+                  <span class="text-slate-400 text-[11px]">Today Elapsed:</span>
+                  <span id="fleet-today-total" class="text-sky-200 font-bold">0m 00s</span>
+                </div>
+                <div class="glass-subtle px-3 py-1.5 rounded-lg border border-purple-400/25 flex items-center gap-2">
+                  <span class="text-slate-400 text-[11px]">Total Hours Done:</span>
+                  <span id="fleet-warmup-total" class="text-purple-200 font-bold">0m 00s</span>
+                </div>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="text-[10px] uppercase tracking-wider text-slate-400 border-b border-white/10">
+                    <th class="py-2 pr-3 font-semibold">Account</th>
+                    <th class="py-2 px-3 font-semibold">Status</th>
+                    <th class="py-2 px-3 font-semibold">This Session</th>
+                    <th class="py-2 px-3 font-semibold">Today (IST)</th>
+                    <th class="py-2 px-3 font-semibold">Total Elapsed</th>
+                    <th class="py-2 px-3 font-semibold">Initial Wait</th>
+                    <th class="py-2 pl-3 text-right font-semibold">Last Started</th>
+                  </tr>
+                </thead>
+                <tbody id="warmup-timers-body" class="divide-y divide-white/5 tabular-nums"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             2. LEADS CRM (TABLE + KANBAN + SLIDE-OVER DOSSIER)
+             ================================================================ -->
+        <section id="view-crm" class="view-section hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-bold text-white tracking-tight">Instagram Leads</h1>
+              <p class="text-xs text-slate-400">Segregated by list, coaching category, follower size, first messaged
+                date, and follow-up schedule.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex p-0.5 rounded-lg bg-white/5 border border-white/10 text-xs">
+                <button id="crm-mode-table" onclick="setCrmViewMode('table')"
+                  class="px-3 py-1.5 rounded-md font-semibold bg-purple-600/40 text-white cursor-pointer">Table</button>
+                <button id="crm-mode-kanban" onclick="setCrmViewMode('kanban')"
+                  class="px-3 py-1.5 rounded-md font-medium text-slate-300 hover:text-white cursor-pointer">Board</button>
+              </div>
+              <button onclick="openImportLeadsModal()" class="px-3 py-1.5 rounded-lg btn-cue text-xs cursor-pointer">+
+                Add Leads</button>
+              <a href="/api/prospects/export.csv" download
+                class="px-3 py-1.5 rounded-lg btn-ghost text-xs font-medium text-emerald-200">Export CSV</a>
+            </div>
+          </div>
+
+          <!-- CRM Filter & Segregation Bar -->
+          <div class="glass-card p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div id="crm-source-chips" class="flex flex-wrap items-center gap-1.5"></div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="crm-search" type="text" placeholder="Search name, @handle, bio, notes..."
+                  oninput="resetCrmPageAndLoad()" class="field-glass px-3 py-1.5 text-xs w-56" />
+                <select id="crm-category-filter" onchange="resetCrmPageAndLoad()"
+                  class="field-glass px-2.5 py-1.5 text-xs">
+                  <option value="">All Categories</option>
+                </select>
+                <select id="crm-tier-filter" onchange="resetCrmPageAndLoad()" class="field-glass px-2.5 py-1.5 text-xs">
+                  <option value="">All Follower Sizes</option>
+                  <option value="100k">100K+</option>
+                  <option value="10k">10K - 99.9K</option>
+                  <option value="1k">1K - 9.9K</option>
+                  <option value="sub1k">Under 1K</option>
+                </select>
+                <select id="crm-account-filter" onchange="resetCrmPageAndLoad()"
+                  class="field-glass px-2.5 py-1.5 text-xs">
+                  <option value="">All Accounts</option>
+                </select>
+              </div>
+            </div>
+            <div id="crm-stage-chips" class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-white/10"></div>
+          </div>
+
+          <!-- Table Mode -->
+          <div id="crm-table-wrapper" class="glass-card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-white/5 text-[11px] uppercase tracking-wider text-slate-400 border-b border-white/10">
+                  <tr>
+                    <th class="px-4 py-3 font-semibold">Lead &amp; Followers</th>
+                    <th class="px-3 py-3 font-semibold">List &amp; Category</th>
+                    <th class="px-3 py-3 font-semibold">Status</th>
+                    <th class="px-3 py-3 font-semibold">First Messaged</th>
+                    <th class="px-3 py-3 font-semibold">Follow-Up Date</th>
+                    <th class="px-3 py-3 font-semibold">Account &amp; Script</th>
+                    <th class="px-4 py-3 text-right font-semibold">Profile / Open</th>
+                  </tr>
+                </thead>
+                <tbody id="crm-table-body" class="divide-y divide-white/5 text-xs"></tbody>
+              </table>
+            </div>
+            <div
+              class="px-4 py-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-300">
+              <div id="crm-page-meta" class="tabular-nums text-slate-400">Showing 0 of 0 leads</div>
+              <div class="flex items-center gap-2">
+                <select id="crm-page-size" onchange="resetCrmPageAndLoad()" class="field-glass px-2 py-1 text-xs">
+                  <option value="50">50 / page</option>
+                  <option value="100" selected>100 / page</option>
+                  <option value="250">250 / page</option>
+                </select>
+                <button id="crm-prev-btn" onclick="changeCrmPage(-1)"
+                  class="px-3 py-1 rounded-lg btn-ghost text-xs cursor-pointer disabled:opacity-40">← Prev</button>
+                <span id="crm-page-num" class="tabular-nums px-1">Page 1 / 1</span>
+                <button id="crm-next-btn" onclick="changeCrmPage(1)"
+                  class="px-3 py-1 rounded-lg btn-ghost text-xs cursor-pointer disabled:opacity-40">Next →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kanban Mode -->
+          <div id="crm-kanban-wrapper" class="hidden overflow-x-auto pb-3">
+            <div id="crm-kanban-grid" class="grid grid-cols-6 gap-3.5 min-w-[1260px]"></div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             3. INBOX, APPROVALS & FOLLOW-UP QUEUE
+             ================================================================ -->
+        <section id="view-inbox" class="view-section hidden space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-bold text-white tracking-tight">Inbox &amp; Follow-Ups</h1>
+              <p class="text-xs text-slate-400">Approve outgoing drafts and answer leads who replied.</p>
+            </div>
+          </div>
+
+          <div id="inbox-human-alert"
+            class="hidden glass-card p-4 border border-rose-400/40 bg-rose-500/10 space-y-2.5"></div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="glass-card p-4 space-y-3">
+              <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+                <h2 class="text-sm font-bold text-amber-300">Needs Review</h2>
+                <span id="inbox-pending-count" class="pill bg-amber-500/20 text-amber-200 tabular-nums">0</span>
+              </div>
+              <div id="inbox-pending-list" class="space-y-2.5 max-h-[580px] overflow-y-auto pr-1"></div>
+            </div>
+
+            <div class="glass-card p-4 space-y-3">
+              <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+                <h2 class="text-sm font-bold text-emerald-300">Replies &amp; Interested</h2>
+                <span id="inbox-hot-count" class="pill bg-emerald-500/20 text-emerald-200 tabular-nums">0</span>
+              </div>
+              <div id="inbox-hot-list" class="space-y-2.5 max-h-[580px] overflow-y-auto pr-1"></div>
+            </div>
+
+            <div class="glass-card p-4 space-y-3">
+              <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+                <h2 class="text-sm font-bold text-sky-300">Waiting on Reply</h2>
+                <span id="inbox-followup-count" class="pill bg-sky-500/20 text-sky-200 tabular-nums">0</span>
+              </div>
+              <div id="inbox-followup-list" class="space-y-2.5 max-h-[580px] overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             4. ACCOUNTS, WARMUP RAMP & DEVICE VAULT
+             ================================================================ -->
+        <section id="view-accounts" class="view-section hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-bold text-white tracking-tight">Instagram Accounts &amp; Warmup</h1>
+              <p class="text-xs text-slate-400">Each account uses a dedicated browser profile and daily activity limits.
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="verifyAccountsPreflight()"
+                class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white cursor-pointer transition">Verify
+                Accounts</button>
+              <button onclick="openConnectAccountModal()"
+                class="px-3.5 py-2 rounded-xl btn-cue text-xs cursor-pointer">+ Add Account</button>
+            </div>
+          </div>
+
+          <div id="accounts-alert-banner"
+            class="hidden glass-card p-4 border border-amber-400/40 bg-amber-500/10 space-y-2"></div>
+
+          <div id="accounts-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- ================================================================
+             4B. INDIVIDUAL ACCOUNT ANALYTICS & ACTIVITY DASHBOARD
+             ================================================================ -->
+        <section id="view-account-detail" class="view-section hidden space-y-5">
+          <!-- Top Ticker & Control Bar -->
+          <div class="glass-card p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3 min-w-0">
+              <button onclick="backFromAccountAnalytics()"
+                class="px-3 py-1.5 rounded-xl btn-ghost text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M19 12H5M12 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>Back</span>
+              </button>
+
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div id="acc-dtl-avatar"
+                  class="w-10 h-10 rounded-xl btn-cue flex items-center justify-center font-bold text-sm shrink-0">IG
+                </div>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <select id="acc-dtl-switcher" onchange="openAccountAnalytics(this.value)"
+                      class="field-glass px-2.5 py-1 text-sm font-bold text-white cursor-pointer"></select>
+                    <span id="acc-dtl-status-badge"
+                      class="pill border bg-slate-500/20 text-slate-300 border-white/15">Paused</span>
+                    <span id="acc-dtl-countdown" class="text-xs font-semibold tabular-nums"></span>
+                  </div>
+                  <div id="acc-dtl-subtitle" class="text-[11px] text-slate-400 mt-0.5 truncate">Day 1/14 • Safe Warmup •
+                    Isolated Profile</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="acc-dtl-toggle-btn" onclick="toggleAccountDetailWorker()"
+                class="px-3.5 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 text-xs font-semibold cursor-pointer">Start</button>
+              <button onclick="openAccountDetailCookies()"
+                class="px-3 py-1.5 rounded-xl btn-ghost text-xs font-medium cursor-pointer">Cookies</button>
+              <button onclick="openAccountDetailConfig()"
+                class="px-3 py-1.5 rounded-xl btn-ghost text-xs font-medium cursor-pointer">Settings</button>
+              <a id="acc-dtl-csv-link" href="#" download
+                class="px-3 py-1.5 rounded-xl btn-ghost text-xs font-medium text-emerald-200">Export CSV</a>
+              <button onclick="refreshAccountAnalytics()"
+                class="px-3 py-1.5 rounded-xl btn-cue text-xs cursor-pointer">Refresh</button>
+            </div>
+          </div>
+
+          <!-- 6 Summary KPIs -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
+            <div class="glass-card-accent p-3.5">
+              <div class="text-[10px] uppercase tracking-wider text-purple-200 font-semibold">Total Elapsed</div>
+              <div id="acc-kpi-total-time" class="text-xl font-bold text-white tabular-nums mt-1">0m 00s</div>
+              <div id="acc-kpi-today-time" class="text-[11px] text-emerald-300 tabular-nums mt-1">Today: 0m 00s</div>
+            </div>
+
+            <div class="glass-card p-3.5">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Likes Done</div>
+              <div class="flex items-baseline gap-2 mt-1">
+                <span id="acc-kpi-likes-total" class="text-xl font-bold text-white tabular-nums">0</span>
+                <span class="text-[11px] text-rose-300">All-Time</span>
+              </div>
+              <div id="acc-kpi-likes-today" class="text-[11px] text-slate-400 tabular-nums mt-1">Today: 0/0</div>
+            </div>
+
+            <div class="glass-card p-3.5">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Reels Watched</div>
+              <div class="flex items-baseline gap-2 mt-1">
+                <span id="acc-kpi-reels-total" class="text-xl font-bold text-white tabular-nums">0</span>
+                <span class="text-[11px] text-purple-300">All-Time</span>
+              </div>
+              <div id="acc-kpi-reels-today" class="text-[11px] text-slate-400 tabular-nums mt-1">Today: 0</div>
+            </div>
+
+            <div class="glass-card p-3.5">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Comments &amp; Saves</div>
+              <div class="flex items-baseline gap-2 mt-1">
+                <span id="acc-kpi-engage-total" class="text-xl font-bold text-white tabular-nums">0</span>
+                <span class="text-[11px] text-sky-300">Total</span>
+              </div>
+              <div id="acc-kpi-engage-today" class="text-[11px] text-slate-400 tabular-nums mt-1">Today: 0 comments • 0
+                saves</div>
+            </div>
+
+            <div class="glass-card p-3.5">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Cold DMs &amp; Replies
+              </div>
+              <div class="flex items-baseline gap-2 mt-1">
+                <span id="acc-kpi-dms-total" class="text-xl font-bold text-white tabular-nums">0</span>
+                <span class="text-[11px] text-emerald-300">Sent</span>
+              </div>
+              <div id="acc-kpi-dms-today" class="text-[11px] text-slate-400 tabular-nums mt-1">Today: 0/0</div>
+            </div>
+
+            <div class="glass-card p-3.5">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Session &amp; Lock</div>
+              <div id="acc-kpi-session-timer" class="text-xl font-bold text-emerald-300 font-mono tabular-nums mt-1">
+                00:00:00</div>
+              <div id="acc-kpi-gate-status" class="text-[11px] text-slate-400 tabular-nums mt-1">1h warmup gate</div>
+            </div>
+          </div>
+
+          <!-- Stock-Market Performance Graph + Sessions / Mix -->
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+            <!-- Stock-Market Chart Card -->
+            <div class="glass-card p-5 xl:col-span-8 space-y-4">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span id="acc-chart-series-label"
+                      class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Account
+                      Activity</span>
+                    <span id="acc-chart-range-pill"
+                      class="pill bg-white/5 text-slate-300 border border-white/10">14D</span>
+                  </div>
+                  <div class="flex flex-wrap items-baseline gap-2.5 mt-1">
+                    <span id="acc-chart-headline"
+                      class="text-3xl font-extrabold text-white tabular-nums tracking-tight">0</span>
+                    <span id="acc-chart-delta"
+                      class="pill bg-emerald-500/15 text-emerald-300 border border-emerald-400/25 tabular-nums">+0 in
+                      window</span>
+                    <span id="acc-chart-hover-label" class="text-xs text-slate-400 tabular-nums">Hover graph for exact
+                      breakdown</span>
+                  </div>
+                </div>
+
+                <!-- Range & Mode Switchers -->
+                <div class="flex flex-wrap items-center gap-2">
+                  <div id="acc-range-tabs"
+                    class="inline-flex p-0.5 rounded-lg bg-white/5 border border-white/10 text-xs">
+                    <button data-range="24h" onclick="setAccChartRange('24h')"
+                      class="px-2.5 py-1 rounded-md text-slate-300 hover:text-white cursor-pointer">24H</button>
+                    <button data-range="7d" onclick="setAccChartRange('7d')"
+                      class="px-2.5 py-1 rounded-md text-slate-300 hover:text-white cursor-pointer">7D</button>
+                    <button data-range="14d" onclick="setAccChartRange('14d')"
+                      class="px-2.5 py-1 rounded-md font-semibold bg-purple-600/40 text-white cursor-pointer">14D</button>
+                    <button data-range="30d" onclick="setAccChartRange('30d')"
+                      class="px-2.5 py-1 rounded-md text-slate-300 hover:text-white cursor-pointer">30D</button>
+                    <button data-range="all" onclick="setAccChartRange('all')"
+                      class="px-2.5 py-1 rounded-md text-slate-300 hover:text-white cursor-pointer">All</button>
+                  </div>
+
+                  <div id="acc-mode-tabs"
+                    class="inline-flex p-0.5 rounded-lg bg-white/5 border border-white/10 text-xs">
+                    <button data-mode="cumulative" onclick="setAccChartMode('cumulative')"
+                      class="px-2.5 py-1 rounded-md font-semibold bg-emerald-500/25 text-emerald-200 cursor-pointer">Curve</button>
+                    <button data-mode="bucket" onclick="setAccChartMode('bucket')"
+                      class="px-2.5 py-1 rounded-md text-slate-300 hover:text-white cursor-pointer">Period</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Metric Selector Pills -->
+              <div id="acc-metric-tabs" class="flex flex-wrap gap-1.5 text-xs">
+                <button data-metric="total" onclick="setAccChartMetric('total')"
+                  class="px-3 py-1 rounded-full bg-purple-500/25 text-purple-100 border border-purple-400/40 font-semibold cursor-pointer">All
+                  Activity</button>
+                <button data-metric="likes" onclick="setAccChartMetric('likes')"
+                  class="px-3 py-1 rounded-full bg-white/5 text-slate-300 border border-white/10 hover:text-white cursor-pointer">Likes</button>
+                <button data-metric="reels" onclick="setAccChartMetric('reels')"
+                  class="px-3 py-1 rounded-full bg-white/5 text-slate-300 border border-white/10 hover:text-white cursor-pointer">Reels
+                  Watched</button>
+                <button data-metric="warmup" onclick="setAccChartMetric('warmup')"
+                  class="px-3 py-1 rounded-full bg-white/5 text-slate-300 border border-white/10 hover:text-white cursor-pointer">Warmup
+                  Time (min)</button>
+                <button data-metric="engage" onclick="setAccChartMetric('engage')"
+                  class="px-3 py-1 rounded-full bg-white/5 text-slate-300 border border-white/10 hover:text-white cursor-pointer">Comments
+                  &amp; Saves</button>
+                <button data-metric="dms" onclick="setAccChartMetric('dms')"
+                  class="px-3 py-1 rounded-full bg-white/5 text-slate-300 border border-white/10 hover:text-white cursor-pointer">Cold
+                  DMs</button>
+              </div>
+
+              <!-- Interactive SVG Chart Host -->
+              <div id="acc-stock-chart-host" class="relative w-full h-[300px] select-none"></div>
+            </div>
+
+            <!-- Right Column: Activity Mix & Session Duration Log -->
+            <div class="xl:col-span-4 space-y-4">
+              <div class="glass-card p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h2 class="text-sm font-bold text-white">Where Activity Happened</h2>
+                  <span id="acc-device-pill" class="text-[10px] text-slate-400 truncate max-w-[160px]">Profile</span>
+                </div>
+                <div id="acc-source-breakdown" class="space-y-2.5"></div>
+              </div>
+
+              <div class="glass-card p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h2 class="text-sm font-bold text-white">Active Time Log</h2>
+                  <span id="acc-sessions-count"
+                    class="pill bg-white/5 text-slate-300 border border-white/10 tabular-nums">0 runs</span>
+                </div>
+                <div id="acc-sessions-list" class="space-y-2 max-h-[260px] overflow-y-auto pr-1"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interaction Ledger: Posts Liked, Reels Watched, Comments, Saves, Cold DMs -->
+          <div class="glass-card p-5 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-sm font-bold text-white">Activity History</h2>
+                <p class="text-[11px] text-slate-400">Every action this account took on Instagram with direct post and
+                  profile links.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <div id="acc-int-filters" class="flex flex-wrap gap-1.5 text-xs">
+                  <button data-int="ALL" onclick="setAccIntFilter('ALL')"
+                    class="px-2.5 py-1 rounded-full bg-purple-500/25 text-purple-100 border border-purple-400/40 font-semibold cursor-pointer">All</button>
+                  <button data-int="LIKE" onclick="setAccIntFilter('LIKE')"
+                    class="px-2.5 py-1 rounded-full bg-white/5 text-slate-300 border border-white/10 cursor-pointer">Likes</button>
+                  <button data-int="COMMENT" onclick="setAccIntFilter('COMMENT')"
+                    class="px-2.5 py-1 rounded-full bg-white/5 text-slate-300 border border-white/10 cursor-pointer">Comments</button>
+                  <button data-int="SAVE" onclick="setAccIntFilter('SAVE')"
+                    class="px-2.5 py-1 rounded-full bg-white/5 text-slate-300 border border-white/10 cursor-pointer">Saves</button>
+                  <button data-int="REELS" onclick="setAccIntFilter('REELS')"
+                    class="px-2.5 py-1 rounded-full bg-white/5 text-slate-300 border border-white/10 cursor-pointer">Reels</button>
+                  <button data-int="COLD_DM" onclick="setAccIntFilter('COLD_DM')"
+                    class="px-2.5 py-1 rounded-full bg-white/5 text-slate-300 border border-white/10 cursor-pointer">Cold
+                    DMs</button>
+                </div>
+                <input id="acc-int-search" type="text" oninput="renderAccountInteractions()"
+                  placeholder="Search @user, post code, caption..." class="field-glass px-3 py-1.5 text-xs w-56" />
+              </div>
+            </div>
+
+            <div class="overflow-x-auto max-h-[420px] overflow-y-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead
+                  class="sticky top-0 bg-[#0d0a24] text-[10px] uppercase tracking-wider text-slate-400 border-b border-white/10">
+                  <tr>
+                    <th class="py-2.5 px-3 font-semibold">Action</th>
+                    <th class="py-2.5 px-3 font-semibold">Target / Post</th>
+                    <th class="py-2.5 px-3 font-semibold">Where</th>
+                    <th class="py-2.5 px-3 font-semibold">Content / Note</th>
+                    <th class="py-2.5 px-3 text-right font-semibold">Time (IST)</th>
+                  </tr>
+                </thead>
+                <tbody id="acc-interactions-body" class="divide-y divide-white/5"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             5. SEQUENCES & SMART AI ROUTER STUDIO
+             ================================================================ -->
+        <section id="view-ai" class="view-section hidden space-y-5">
+          <div>
+            <h1 class="text-xl font-bold text-white tracking-tight">Messaging &amp; Model Settings</h1>
+            <p class="text-xs text-slate-400">Edit your 3-step DM script and manage which model writes replies.</p>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+            <!-- Left: Appointment Setter Sequence & Offer Editor -->
+            <div class="glass-card p-5 xl:col-span-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-bold text-white">Offer &amp; Message Templates</h2>
+                <button onclick="saveSequenceTemplates()"
+                  class="px-3 py-1.5 rounded-lg btn-cue text-xs cursor-pointer">Save Templates</button>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Offer Description</label>
+                <textarea id="seq-offer-summary" rows="2" class="field-glass w-full px-3 py-2 text-xs"></textarea>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Message 1: First Outreach
+                  (uses {{firstName}} and a profile detail)</label>
+                <textarea id="seq-msg1" rows="4" class="field-glass w-full px-3 py-2 text-xs font-mono"></textarea>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Message 2: Interested
+                  Reply</label>
+                <textarea id="seq-msg2" rows="3" class="field-glass w-full px-3 py-2 text-xs font-mono"></textarea>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Message 3: Follow-Up
+                  (48-72h later)</label>
+                <textarea id="seq-msg3" rows="3" class="field-glass w-full px-3 py-2 text-xs font-mono"></textarea>
+              </div>
+            </div>
+
+            <!-- Right: Model Settings + Backup Providers + Live Preview -->
+            <div class="xl:col-span-6 space-y-4">
+              <div class="glass-card p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 class="text-sm font-bold text-white">Primary Model &amp; Connection</h2>
+                    <p class="text-[11px] text-slate-400">Checks live model availability and rotates to a backup key if
+                      a rate limit hits.</p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button onclick="discoverLiveModels()"
+                      class="px-3 py-1.5 rounded-lg btn-ghost text-xs font-semibold text-purple-200 cursor-pointer">Refresh
+                      Models</button>
+                    <button onclick="testFallbackChain()"
+                      class="px-3 py-1.5 rounded-lg btn-cue text-xs cursor-pointer">Test Connection</button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">Primary Provider</label>
+                    <select id="ai-provider-select" class="field-glass w-full px-3 py-2 text-xs">
+                      <option value="gemini">Google Gemini</option>
+                      <option value="openai">OpenAI</option>
+                      <option value="openrouter">OpenRouter</option>
+                      <option value="groq">Groq</option>
+                      <option value="openclaw">OpenClaw Local</option>
+                      <option value="ollama">Ollama Local</option>
+                      <option value="none">Disabled (None)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-slate-400 mb-1">Primary Model</label>
+                    <input id="ai-model-input" type="text" class="field-glass w-full px-3 py-2 text-xs"
+                      placeholder="e.g. gemini-3-flash-preview" />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="block text-[11px] text-slate-400 mb-1">Update API Key (optional, leave blank to keep
+                      current keys)</label>
+                    <input id="ai-key-input" type="password" class="field-glass w-full px-3 py-2 text-xs"
+                      placeholder="Leave blank to keep existing keys..." />
+                  </div>
+                  <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <label class="inline-flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+                      <input id="ai-autodiscover-toggle" type="checkbox" checked class="accent-purple-500" />
+                      <span>Automatically find available models</span>
+                    </label>
+                    <label class="inline-flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+                      <input id="ai-autofallback-toggle" type="checkbox" checked class="accent-purple-500" />
+                      <span>Switch to backup providers automatically</span>
+                    </label>
+                    <button onclick="saveAiPrimarySettings()"
+                      class="px-3.5 py-1.5 rounded-lg btn-cue text-xs cursor-pointer">Save Primary Settings</button>
+                  </div>
+                </div>
+
+                <!-- Discovered Models Pills -->
+                <div class="glass-subtle p-3 space-y-2">
+                  <div class="flex items-center justify-between text-[11px]">
+                    <span class="font-semibold text-slate-300">Available Models (click to select)</span>
+                    <span id="ai-keys-badge" class="text-emerald-300 tabular-nums">0 keys loaded</span>
+                  </div>
+                  <div id="ai-discovered-list" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto">
+                    <span class="text-[11px] text-slate-500">Click "Refresh Models" to load available models.</span>
+                  </div>
+                </div>
+
+                <!-- Backup Providers -->
+                <div class="glass-subtle p-3 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-semibold text-slate-300">Backup Providers (used if primary is
+                      unavailable)</span>
+                    <button onclick="addBackupProviderRow()"
+                      class="text-[11px] text-purple-300 hover:text-purple-200 font-semibold cursor-pointer">+ Add
+                      Backup</button>
+                  </div>
+                  <div id="ai-backup-providers" class="space-y-2"></div>
+                  <div class="flex justify-end pt-1">
+                    <button onclick="saveBackupProviders()"
+                      class="px-3 py-1 rounded-lg btn-ghost text-[11px] cursor-pointer">Save Backups</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Message Preview & Test -->
+              <div class="glass-card p-5 space-y-3">
+                <h2 class="text-sm font-bold text-white">Message Preview &amp; Test</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <select id="sandbox-task" class="field-glass px-2.5 py-1.5 text-xs">
+                    <option value="comment">Draft Post Comment</option>
+                    <option value="classify_dm">Check Reply Intent</option>
+                    <option value="dm_reply">Draft Reply</option>
+                  </select>
+                  <input id="sandbox-input" type="text" class="field-glass sm:col-span-2 px-3 py-1.5 text-xs"
+                    placeholder="Sample caption or DM text..." value="Sure, how does your content strategy work?" />
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <button onclick="runAiSandbox()" class="px-3.5 py-1.5 rounded-lg btn-cue text-xs cursor-pointer">Run
+                    Test</button>
+                  <span id="sandbox-meta" class="text-[11px] text-slate-400">Ready</span>
+                </div>
+                <pre id="sandbox-output"
+                  class="glass-subtle p-3 text-xs text-emerald-200 whitespace-pre-wrap font-mono min-h-[54px]">Run a test to see sample output.</pre>
+
+                <div class="text-[11px] font-semibold text-slate-400 pt-1">Recent Requests</div>
+                <div id="ai-recent-calls" class="space-y-1 max-h-36 overflow-y-auto text-[11px] font-mono"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             6. ACTIVITY LOG & TASK QUEUE
+             ================================================================ -->
+        <section id="view-console" class="view-section hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-bold text-white tracking-tight">Activity Log &amp; Task Queue</h1>
+              <p class="text-xs text-slate-400">Live account events and scheduled outreach tasks.</p>
+            </div>
+            <button onclick="openJobModal()" class="px-3.5 py-1.5 rounded-lg btn-cue text-xs cursor-pointer">+ Add
+              Task</button>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+            <div class="glass-card p-4 xl:col-span-8 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <select id="log-filter-account" onchange="loadLogs()" class="field-glass px-2.5 py-1 text-xs">
+                    <option value="">All Accounts</option>
+                  </select>
+                  <select id="log-filter-level" onchange="loadLogs()" class="field-glass px-2.5 py-1 text-xs">
+                    <option value="">All Levels</option>
+                    <option value="success">Success</option>
+                    <option value="info">Info</option>
+                    <option value="warn">Warn</option>
+                    <option value="error">Error</option>
+                  </select>
+                </div>
+                <button onclick="loadLogs()"
+                  class="px-2.5 py-1 rounded btn-ghost text-xs cursor-pointer">Refresh</button>
+              </div>
+              <div id="console-log-stream"
+                class="glass-subtle p-3 h-[460px] overflow-y-auto font-mono text-[11px] space-y-1"></div>
+            </div>
+
+            <div class="glass-card p-4 xl:col-span-4 space-y-3">
+              <h2 class="text-sm font-bold text-white">Task Queue</h2>
+              <div id="jobs-queue-list" class="space-y-2 max-h-[460px] overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             7. WORKSPACE & OUTREACH SETTINGS
+             ================================================================ -->
+        <section id="view-settings" class="view-section hidden space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-bold text-white tracking-tight">Workspace &amp; Outreach Settings</h1>
+              <p class="text-xs text-slate-400">Set your brand name, IST sending hours, and daily DM limits.</p>
+            </div>
+            <button onclick="saveAllSettings()" class="px-4 py-2 rounded-xl btn-cue text-xs cursor-pointer">Save All
+              Settings</button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Branding & Schedule -->
+            <div class="glass-card p-5 space-y-3.5">
+              <h2 class="text-sm font-bold text-white">Workspace Branding</h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">CRM Brand Name</label>
+                  <input id="set-brand-name" type="text" class="field-glass w-full px-3 py-2 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Tagline / Subtitle</label>
+                  <input id="set-brand-tagline" type="text" class="field-glass w-full px-3 py-2 text-xs" />
+                </div>
+              </div>
+
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 pt-2">IST Sending Hours &amp;
+                Concurrency</h3>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Start Hour (IST 0-23)</label>
+                  <input id="set-start-hour" type="number" min="0" max="23"
+                    class="field-glass w-full px-3 py-2 text-xs tabular-nums" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">End Hour (IST 0-23)</label>
+                  <input id="set-end-hour" type="number" min="0" max="23"
+                    class="field-glass w-full px-3 py-2 text-xs tabular-nums" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Max Accounts / Shared IP</label>
+                  <input id="set-max-ip" type="number" min="1" max="12"
+                    class="field-glass w-full px-3 py-2 text-xs tabular-nums" />
+                </div>
+                <div id="legacy-rotate-min-wrap">
+                  <label class="block text-[11px] text-slate-400 mb-1">Rotate Batch Every (min)</label>
+                  <input id="set-rotate-min" type="number" min="15" max="240"
+                    class="field-glass w-full px-3 py-2 text-xs tabular-nums" />
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-4 pt-1">
+                <label class="inline-flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+                  <input id="set-window-enabled" type="checkbox" class="accent-purple-500" />
+                  <span>Send DMs Only Within Daily Cycle</span>
+                </label>
+                <label class="inline-flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+                  <input id="set-daily-cycle" type="checkbox" class="accent-purple-500" />
+                  <span>Randomized Daily Cycle (Short Sessions + Breaks + PC Resume)</span>
+                </label>
+                <label id="legacy-auto-rotate-wrap"
+                  class="inline-flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+                  <input id="set-auto-rotate" type="checkbox" class="accent-purple-500" />
+                  <span>Auto-Rotate 4 Accounts</span>
+                </label>
+                <label class="inline-flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+                  <input id="set-reduced-motion" type="checkbox" class="accent-purple-500" />
+                  <span>Reduced Motion</span>
+                </label>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5 pt-2 border-t border-white/10">
+                <div>
+                  <label class="block text-[10px] text-slate-400 mb-1">Start/End Jitter (±m)</label>
+                  <input id="set-cycle-jitter" type="number" min="0" max="90"
+                    class="field-glass w-full px-2.5 py-1.5 text-xs tabular-nums" />
+                </div>
+                <div>
+                  <label class="block text-[10px] text-slate-400 mb-1">Session Min (m)</label>
+                  <input id="set-session-min" type="number" min="10" max="120"
+                    class="field-glass w-full px-2.5 py-1.5 text-xs tabular-nums" />
+                </div>
+                <div>
+                  <label class="block text-[10px] text-slate-400 mb-1">Session Max (m)</label>
+                  <input id="set-session-max" type="number" min="15" max="150"
+                    class="field-glass w-full px-2.5 py-1.5 text-xs tabular-nums" />
+                </div>
+                <div>
+                  <label class="block text-[10px] text-slate-400 mb-1">Break Min (m)</label>
+                  <input id="set-break-min" type="number" min="10" max="180"
+                    class="field-glass w-full px-2.5 py-1.5 text-xs tabular-nums" />
+                </div>
+                <div>
+                  <label class="block text-[10px] text-slate-400 mb-1">Break Max (m)</label>
+                  <input id="set-break-max" type="number" min="15" max="240"
+                    class="field-glass w-full px-2.5 py-1.5 text-xs tabular-nums" />
+                </div>
+                <div>
+                  <label class="block text-[10px] text-slate-400 mb-1">Max Active/Day (m)</label>
+                  <input id="set-max-active-min" type="number" min="30" max="360"
+                    class="field-glass w-full px-2.5 py-1.5 text-xs tabular-nums" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Outreach Behavior & Daily Limits -->
+            <div class="glass-card p-5 space-y-3.5">
+              <h2 class="text-sm font-bold text-white">Outreach Rules &amp; Daily Limits</h2>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Outreach Mode</label>
+                  <select id="set-pipe-mode" class="field-glass w-full px-3 py-2 text-xs">
+                    <option value="2B">Fast Outreach (Minimal Research)</option>
+                    <option value="2A">Detailed Profile Research</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Approval Mode</label>
+                  <select id="set-pipe-approval" class="field-glass w-full px-3 py-2 text-xs">
+                    <option value="MANUAL_APPROVAL">Review Drafts Before Sending</option>
+                    <option value="AUTO">Send Automatically</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Lead Check Depth</label>
+                  <select id="set-pipe-depth" class="field-glass w-full px-3 py-2 text-xs">
+                    <option value="QUICK">Quick (Bio + Latest Post)</option>
+                    <option value="STANDARD">Standard (Recent Posts)</option>
+                    <option value="DEEP">Deep (Profile + Website)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Daily Cold DM Limit</label>
+                  <input id="set-pipe-maxdms" type="number" min="1" max="30"
+                    class="field-glass w-full px-3 py-2 text-xs tabular-nums" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Follow-Up Delay (Hours)</label>
+                  <input id="set-pipe-followup-hrs" type="number" min="12" max="336"
+                    class="field-glass w-full px-3 py-2 text-xs tabular-nums" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Unfollow After Follow-Up (Days)</label>
+                  <input id="set-unfollow-days" type="number" min="2" max="21"
+                    class="field-glass w-full px-3 py-2 text-xs tabular-nums" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Max Fleet Unfollows / Day (≤10)</label>
+                  <input id="set-max-unfollows" type="number" min="1" max="10"
+                    class="field-glass w-full px-3 py-2 text-xs tabular-nums" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Warm-Before-DM Wait (Hours)</label>
+                  <input id="set-pipe-twotouch-hrs" type="number" min="1" max="168"
+                    class="field-glass w-full px-3 py-2 text-xs tabular-nums" />
+                </div>
+                <div class="flex flex-wrap items-end gap-4 pb-2 sm:col-span-2">
+                  <label class="inline-flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+                    <input id="set-pipe-follow" type="checkbox" class="accent-purple-500" />
+                    <span>Auto Follow</span>
+                  </label>
+                  <label class="inline-flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+                    <input id="set-pipe-comment" type="checkbox" class="accent-purple-500" />
+                    <span>Pre-DM Comments</span>
+                  </label>
+                  <label class="inline-flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+                    <input id="set-pipe-twotouch" type="checkbox" class="accent-purple-500" />
+                    <span>2-Touch Warm Before DM</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Alerts & Webhooks -->
+            <div class="glass-card p-5 space-y-3">
+              <h2 class="text-sm font-bold text-white">Alerts &amp; Webhooks</h2>
+              <p class="text-[11px] text-slate-400">Receive notifications when a lead replies or an account needs
+                verification.</p>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Discord Webhook URL</label>
+                <input id="set-wh-discord" type="url" class="field-glass w-full px-3 py-2 text-xs"
+                  placeholder="https://discord.com/api/webhooks/..." />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Slack / n8n / Make Webhook URL</label>
+                <input id="set-wh-generic" type="url" class="field-glass w-full px-3 py-2 text-xs"
+                  placeholder="https://hooks.slack.com/services/... or custom URL" />
+              </div>
+            </div>
+
+            <!-- Data, Backups & Storage -->
+            <div class="glass-card p-5 space-y-3">
+              <h2 class="text-sm font-bold text-white">Database, Backups &amp; Storage</h2>
+              <div id="sys-diagnostics-box" class="glass-subtle p-3 text-xs space-y-1 text-slate-300 font-mono">
+                Reading database size...
+              </div>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <a href="/api/system/export-backup" download class="px-3 py-1.5 rounded-lg btn-cue text-xs">Export JSON
+                  Backup</a>
+                <a href="/api/prospects/export.csv" download class="px-3 py-1.5 rounded-lg btn-ghost text-xs">Export
+                  Leads CSV</a>
+                <button onclick="runMaintenance('checkpoint')"
+                  class="px-3 py-1.5 rounded-lg btn-ghost text-xs cursor-pointer">Compact Database</button>
+                <button onclick="runMaintenance('prune')"
+                  class="px-3 py-1.5 rounded-lg btn-ghost text-xs cursor-pointer">Clean Old Logs</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
   </div>
 
-  <!-- ======================================================================= -->
-  <!-- MODALS                                                                  -->
-  <!-- ======================================================================= -->
-
-  <!-- 1. LOGIN & AUTHENTICATION MODAL -->
-  <div id="login-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="card max-w-lg w-full p-6 space-y-5 border-indigo-500/40 shadow-2xl">
-      <div class="flex items-center justify-between pb-3 border-b border-dark-700">
-        <div>
-          <h3 class="text-base font-bold text-white flex items-center gap-2">
-            <i class="fa-solid fa-key text-amber-400"></i> Account Authentication
-          </h3>
-          <p class="text-xs text-slate-400 mt-0.5" id="login-modal-subtitle">Configure session for account</p>
+  <!-- ======================================================================
+       SLIDE-OVER LEAD DOSSIER DRAWER (ATTIO / CLOSE STYLE)
+       ====================================================================== -->
+  <div id="lead-drawer-backdrop" class="hidden fixed inset-0 bg-black/60 z-40" onclick="closeLeadDrawer()"></div>
+  <aside id="lead-drawer"
+    class="hidden fixed top-0 right-0 h-screen w-full max-w-[540px] glass-drawer z-50 flex flex-col">
+    <div class="p-4 border-b border-white/10 flex items-center justify-between">
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="drw-avatar"
+          class="w-10 h-10 rounded-full btn-cue flex items-center justify-center font-bold text-sm shrink-0">IG</div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 id="drw-fullname" class="font-bold text-base text-white truncate">Lead Name</h2>
+            <a id="drw-profile-link" href="#" target="_blank" rel="noopener"
+              class="px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-200 border border-purple-400/30 text-[11px] font-semibold hover:bg-purple-500/30">Open
+              IG Profile ↗</a>
+          </div>
+          <div id="drw-subline" class="text-[11px] text-slate-400 truncate">Category • Followers</div>
         </div>
-        <button onclick="closeLoginModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <button onclick="closeLeadDrawer()" class="p-2 rounded-lg btn-ghost text-xs cursor-pointer">✕</button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-4 space-y-4">
+      <!-- Quick Status Action Row -->
+      <div class="flex flex-wrap items-center justify-between gap-2 glass-subtle p-2.5 border border-white/10">
+        <span class="text-[11px] text-slate-300 font-medium">Quick Update:</span>
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="markDrawerMessagedNow(2)"
+            class="px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/30 text-[11px] font-semibold cursor-pointer">Mark
+            Messaged (+2d Follow-Up)</button>
+          <button onclick="markDrawerMessagedNow(3)"
+            class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/30 text-[11px] font-semibold cursor-pointer">+3d
+            Follow-Up</button>
+        </div>
+      </div>
+
+      <!-- Pipeline Controls -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="sm:col-span-2">
+          <label class="block text-[10px] uppercase text-slate-400 mb-1">Status</label>
+          <select id="drw-stage" class="field-glass w-full px-2.5 py-1.5 text-xs">
+            <option value="NEW">New Lead</option>
+            <option value="READY_FOR_OUTREACH">Ready to Message</option>
+            <option value="ENGAGEMENT_COMPLETED">Engaged</option>
+            <option value="MESSAGE_DRAFTED">Needs Review</option>
+            <option value="WAITING_FOR_REPLY">Messaged (Waiting)</option>
+            <option value="REPLIED">Replied</option>
+            <option value="INTERESTED">Interested (Send Reply)</option>
+            <option value="CALL_REQUESTED">Call Requested</option>
+            <option value="CALL_BOOKED">Call Booked</option>
+            <option value="FOLLOW_UP_PENDING">Follow-Up Sent</option>
+            <option value="NOT_INTERESTED">Not Interested</option>
+            <option value="CLOSED">Closed</option>
+            <option value="FAILED">Skipped / Unavailable</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] uppercase text-slate-400 mb-1">Priority</label>
+          <select id="drw-priority" class="field-glass w-full px-2.5 py-1.5 text-xs">
+            <option value="HIGH">HIGH</option>
+            <option value="MEDIUM">MEDIUM</option>
+            <option value="LOW">LOW</option>
+            <option value="NOT_QUALIFIED">NOT_QUALIFIED</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] uppercase text-slate-400 mb-1">Deal Value ($)</label>
+          <input id="drw-deal-value" type="number" min="0"
+            class="field-glass w-full px-2.5 py-1.5 text-xs tabular-nums" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-[10px] uppercase text-slate-400 mb-1">Outreach Account</label>
+          <select id="drw-assigned-acc" class="field-glass w-full px-2.5 py-1.5 text-xs"></select>
+        </div>
+        <div>
+          <label class="block text-[10px] uppercase text-slate-400 mb-1">Call Booked / Link</label>
+          <input id="drw-call-booked" type="text" placeholder="Fri 3pm IST, Calendly link"
+            class="field-glass w-full px-2.5 py-1.5 text-xs" />
+        </div>
+      </div>
+
+      <!-- Profile Bio & Category -->
+      <div class="glass-subtle p-3.5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold uppercase text-purple-300">Profile Details</span>
+          <span id="drw-entry-badge" class="pill bg-indigo-500/20 text-indigo-200 border border-indigo-400/25">Direct
+            DM</span>
+        </div>
+        <p id="drw-bio" class="text-xs text-slate-300 leading-relaxed whitespace-pre-wrap"></p>
+        <div id="drw-website-row" class="text-[11px] text-sky-300 truncate"></div>
+        <div id="drw-opportunity" class="text-xs text-emerald-300 font-medium"></div>
+        <div id="drw-facts" class="space-y-1 text-[11px] text-slate-400"></div>
+      </div>
+
+      <!-- First Messaged Date & Follow-Up Date Tracking -->
+      <div class="glass-subtle p-3.5 space-y-2.5 border border-purple-400/20">
+        <div class="text-[11px] font-bold uppercase text-purple-200">Message Dates &amp; Follow-Up Schedule</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+          <div>
+            <label class="block text-[10px] uppercase text-slate-400 mb-1">First Messaged Date</label>
+            <input id="drw-dm-sent-input" type="date" class="field-glass w-full px-2 py-1 text-xs tabular-nums" />
+            <div id="drw-dm-sent-at" class="text-[10px] text-slate-400 mt-1 tabular-nums">Not sent</div>
+          </div>
+          <div>
+            <label class="block text-[10px] uppercase text-slate-400 mb-1">Follow-Up Due Date</label>
+            <input id="drw-followup-input" type="date" class="field-glass w-full px-2 py-1 text-xs tabular-nums" />
+            <div id="drw-next-followup" class="text-[10px] text-purple-200 mt-1 tabular-nums">None</div>
+          </div>
+          <div>
+            <div class="text-[10px] uppercase text-slate-400 mb-1">Last Reply</div>
+            <div id="drw-last-replied" class="text-emerald-300 font-semibold mt-1.5 tabular-nums">Waiting</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sent Message (if any) -->
+      <div id="drw-sent-box" class="hidden glass-subtle p-3.5 space-y-1.5 border border-emerald-400/25">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase text-emerald-300">Message 1 Already Sent</span>
+          <button onclick="copyDrawerSent()"
+            class="text-[11px] text-slate-300 hover:text-white cursor-pointer">Copy</button>
+        </div>
+        <p id="drw-sent-text" class="text-xs text-slate-200 whitespace-pre-wrap"></p>
+      </div>
+
+      <!-- Message Script Helper (Msg 1 Intro / Msg 2 Reply / Msg 3 Follow-Up) -->
+      <div class="glass-subtle p-3.5 space-y-2.5 border border-emerald-400/20">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-[11px] font-bold uppercase text-slate-200">Your Outreach &amp; Reply Script</span>
+          <div class="flex flex-wrap gap-1.5">
+            <button id="drw-tab-msg1" onclick="loadScriptStepIntoDrawer(1)"
+              class="px-2 py-1 rounded bg-purple-500/25 text-purple-100 text-[10px] font-semibold hover:bg-purple-500/35 cursor-pointer">Msg
+              1: First DM</button>
+            <button id="drw-tab-msg2" onclick="loadScriptStepIntoDrawer(2)"
+              class="px-2 py-1 rounded bg-emerald-500/25 text-emerald-100 text-[10px] font-semibold hover:bg-emerald-500/35 cursor-pointer">Msg
+              2: Positive Reply</button>
+            <button id="drw-tab-msg3" onclick="loadScriptStepIntoDrawer(3)"
+              class="px-2 py-1 rounded bg-sky-500/25 text-sky-100 text-[10px] font-semibold hover:bg-sky-500/35 cursor-pointer">Msg
+              3: 2-3d Follow-Up</button>
+          </div>
+        </div>
+        <div id="drw-script-hint" class="text-[10px] text-slate-400">Uses their real first name (or "hey there") based
+          on your 3-step script.</div>
+        <textarea id="drw-draft" rows="6" class="field-glass w-full px-3 py-2 text-xs leading-relaxed"></textarea>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex gap-1.5">
+            <button onclick="redraftLead(1)"
+              class="px-2.5 py-1.5 rounded-lg btn-ghost text-[11px] cursor-pointer">Personalize Intro</button>
+            <button onclick="approveDrawerDraft()"
+              class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 text-xs font-semibold hover:bg-emerald-500/30 cursor-pointer">Approve
+              &amp; Queue</button>
+          </div>
+          <button onclick="copyTextValue(document.getElementById('drw-draft').value)"
+            class="px-3 py-1.5 rounded-lg btn-cue text-xs cursor-pointer">Copy Script Text</button>
+        </div>
+      </div>
+
+      <!-- Notes & Tags -->
+      <div class="glass-subtle p-3.5 space-y-2">
+        <label class="block text-[11px] font-bold uppercase text-slate-300">Notes &amp; Tags</label>
+        <textarea id="drw-notes" rows="2" placeholder="Add call notes or objections..."
+          class="field-glass w-full px-3 py-2 text-xs"></textarea>
+        <input id="drw-tags" type="text" placeholder="Comma-separated tags (fitness-coach, warm)"
+          class="field-glass w-full px-3 py-1.5 text-xs" />
+      </div>
+
+      <!-- Event Timeline -->
+      <div class="space-y-2">
+        <div class="text-[11px] font-bold uppercase text-slate-400">History</div>
+        <div id="drw-timeline" class="space-y-1.5 text-[11px]"></div>
+      </div>
+    </div>
+
+    <div class="p-4 border-t border-white/10 flex items-center justify-between gap-2">
+      <button onclick="skipDrawerLead()"
+        class="px-3 py-2 rounded-xl bg-rose-500/15 text-rose-200 border border-rose-400/25 text-xs font-medium cursor-pointer">Archive
+        Lead</button>
+      <button onclick="saveDrawerLead()" class="px-5 py-2 rounded-xl btn-cue text-xs cursor-pointer">Save Lead</button>
+    </div>
+  </aside>
+
+  <!-- ======================================================================
+       UNIFIED 1-STEP CONNECT ACCOUNT MODAL
+       ====================================================================== -->
+  <div id="connect-account-modal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+    <div class="glass-modal rounded-2xl w-full max-w-xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white">Add Instagram Account</h3>
+          <p class="text-[11px] text-slate-400">Each account gets its own browser fingerprint and cookie storage.</p>
+        </div>
+        <button onclick="closeModal('connect-account-modal')"
+          class="p-1.5 rounded-lg btn-ghost text-xs cursor-pointer">✕</button>
       </div>
 
       <!-- Auth Method Tabs -->
-      <div class="grid grid-cols-3 gap-1 bg-dark-900 p-1 rounded-lg text-xs">
-        <button type="button" onclick="setLoginMethod('cookie')" id="login-tab-cookie" class="py-1.5 rounded-md font-medium bg-dark-700 text-white transition">Session Cookie</button>
-        <button type="button" onclick="setLoginMethod('credentials')" id="login-tab-credentials" class="py-1.5 rounded-md font-medium text-slate-400 hover:text-white transition">Credentials</button>
-        <button type="button" onclick="setLoginMethod('browser')" id="login-tab-browser" class="py-1.5 rounded-md font-medium text-slate-400 hover:text-white transition">Visual Browser</button>
+      <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-white/5 border border-white/10 text-xs">
+        <button id="onboard-tab-cookie" onclick="setOnboardMethod('cookie')"
+          class="py-2 rounded-lg font-semibold bg-purple-600/40 text-white cursor-pointer">Paste Cookies</button>
+        <button id="onboard-tab-credentials" onclick="setOnboardMethod('credentials')"
+          class="py-2 rounded-lg font-medium text-slate-300 cursor-pointer">Login Details</button>
+        <button id="onboard-tab-browser" onclick="setOnboardMethod('browser')"
+          class="py-2 rounded-lg font-medium text-slate-300 cursor-pointer">Browser Window</button>
       </div>
 
-      <!-- Method 1: Cookie Import (Recommended for VPS) -->
-      <div id="login-method-cookie" class="space-y-3.5">
-        <p class="text-xs text-slate-400">Paste your Instagram <code class="text-amber-400">sessionid</code> cookie value or a full exported cookies JSON array.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1">Session ID or Cookies JSON</label>
-          <textarea id="cookie-input" rows="4" placeholder="e.g. 123456789%3Aabc123def456... or [{ 'name': 'sessionid', ... }]" class="w-full px-3 py-2 rounded-lg bg-dark-900 border border-dark-600 text-xs text-white focus:outline-none focus:border-indigo-500 font-mono"></textarea>
-        </div>
-        <button onclick="submitCookieLogin()" class="w-full py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/20">
-          <i class="fa-solid fa-shield-check"></i> Authenticate via Session Cookies
-        </button>
-      </div>
-
-      <!-- Method 2: Headless Credential Login -->
-      <div id="login-method-credentials" class="space-y-3.5 hidden">
-        <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1">Instagram Username</label>
-          <input type="text" id="cred-username" class="w-full px-3 py-2 rounded-lg bg-dark-900 border border-dark-600 text-xs text-white focus:outline-none focus:border-indigo-500" />
+          <label class="block text-[11px] text-slate-400 mb-1">Instagram @username (optional for cookie
+            auto-detect)</label>
+          <input id="ob-username" type="text" placeholder="e.g. growth_coach_ig"
+            class="field-glass w-full px-3 py-2 text-xs" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1">Password</label>
-          <input type="password" id="cred-password" class="w-full px-3 py-2 rounded-lg bg-dark-900 border border-dark-600 text-xs text-white focus:outline-none focus:border-indigo-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1">2FA / TOTP Code (Optional)</label>
-          <input type="text" id="cred-totp" placeholder="Leave blank to use stored TOTP Secret" class="w-full px-3 py-2 rounded-lg bg-dark-900 border border-dark-600 text-xs text-white focus:outline-none focus:border-indigo-500" />
-        </div>
-        <button onclick="submitCredentialLogin()" id="cred-submit-btn" class="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20">
-          <i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In via Headless Playwright
-        </button>
-      </div>
-
-      <!-- Method 3: Visual Browser Login -->
-      <div id="login-method-browser" class="space-y-3.5 hidden">
-        <div class="p-3.5 rounded-lg bg-dark-900 border border-dark-700 text-xs text-slate-300 space-y-2">
-          <p class="font-medium text-white flex items-center gap-1.5"><i class="fa-solid fa-desktop text-indigo-400"></i> Visual Login Workflow:</p>
-          <ol class="list-decimal list-inside space-y-1 text-slate-400">
-            <li>Click "Open Browser Window" below.</li>
-            <li>A visible Chromium window will open.</li>
-            <li>Log into Instagram and complete any 2FA challenge.</li>
-            <li>Close the browser window, then click "Verify Status".</li>
-          </ol>
-        </div>
-        <div class="flex gap-2.5">
-          <button onclick="launchVisualBrowser()" class="flex-1 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition">
-            <i class="fa-solid fa-window-restore mr-1.5"></i> Open Browser Window
-          </button>
-          <button onclick="checkAuthStatus(currentLoginAccountId)" class="px-4 py-2.5 rounded-lg bg-dark-700 hover:bg-dark-600 text-slate-300 text-xs font-medium border border-dark-600 transition">
-            <i class="fa-solid fa-rotate mr-1"></i> Verify Status
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 2. ADD / EDIT ACCOUNT MODAL -->
-  <div id="account-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="card max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between pb-3 border-b border-dark-700">
-        <h3 class="text-base font-bold text-white" id="account-modal-title">Provision New Account</h3>
-        <button onclick="closeAccountModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
-      </div>
-
-      <form id="account-form" onsubmit="submitAccountForm(event)" class="space-y-3">
-        <input type="hidden" id="acc-edit-mode" value="add" />
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">Account ID (Slug)</label>
-            <input type="text" id="acc-id" required placeholder="e.g. agency_alpha" class="w-full px-3 py-2 rounded-lg bg-dark-900 border border-dark-600 text-xs text-white focus:outline-none focus:border-indigo-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">Instagram Handle</label>
-            <input type="text" id="acc-username" required placeholder="e.g. your_brand" class="w-full px-3 py-2 rounded-lg bg-dark-900 border border-dark-600 text-xs text-white focus:outline-none focus:border-indigo-500" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">Display Label</label>
-            <input type="text" id="acc-label" placeholder="e.g. Primary Outreach" class="w-full px-3 py-2 rounded-lg bg-dark-900 border border-dark-600 text-xs text-white focus:outline-none focus:border-indigo-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">Safety Profile</label>
-            <select id="acc-profile" class="w-full px-3 py-2 rounded-lg bg-dark-900 border border-dark-600 text-xs text-white focus:outline-none focus:border-indigo-500">
-              <option value="safe">Safe (30 likes / 15 DMs)</option>
-              <option value="balanced" selected>Balanced (70 likes / 30 DMs)</option>
-              <option value="active">Active (150 likes / 60 DMs)</option>
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1">Business Context (Highest Leverage)</label>
-          <textarea id="acc-context" rows="2" placeholder="e.g. We help B2B SaaS companies scale pipeline to $10k/mo via outbound." class="w-full px-3 py-2 rounded-lg bg-dark-900 border border-dark-600 text-xs text-white focus:outline-none focus:border-indigo-500"></textarea>
-        </div>
-
-        <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1">Target Hashtags (Comma-separated)</label>
-          <input type="text" id="acc-hashtags" placeholder="saas, startups, b2b, tech" class="w-full px-3 py-2 rounded-lg bg-dark-900 border border-dark-600 text-xs text-white focus:outline-none focus:border-indigo-500" />
-        </div>
-
-        <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1">Dedicated Proxy (Optional)</label>
-          <input type="text" id="acc-proxy" placeholder="http://username:password@proxy.example.com:8080" class="w-full px-3 py-2 rounded-lg bg-dark-900 border border-dark-600 text-xs text-white focus:outline-none focus:border-indigo-500 font-mono" />
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1">2FA TOTP Secret</label>
-            <input type="text" id="acc-totp" placeholder="e.g. JBSWY3DPEHPK3PXP" class="w-full px-3 py-2 rounded-lg bg-dark-900 border border-dark-600 text-xs text-white focus:outline-none focus:border-indigo-500 font-mono" />
-          </div>
-          <div class="flex items-center pt-5">
-            <label class="flex items-center gap-2 cursor-pointer text-xs text-slate-300">
-              <input type="checkbox" id="acc-warmup" class="w-4 h-4 rounded bg-dark-900 border-dark-600 text-indigo-600 focus:ring-0" />
-              <span>Enable 14-Day Warmup</span>
-            </label>
-          </div>
-        </div>
-
-        <div class="pt-2 flex justify-end gap-2.5">
-          <button type="button" onclick="closeAccountModal()" class="px-4 py-2 rounded-lg bg-dark-700 hover:bg-dark-600 text-xs font-medium text-slate-300 transition">Cancel</button>
-          <button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-medium text-white transition shadow-md shadow-indigo-600/20">Save Account</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- 3. ENQUEUE ACTION JOB MODAL -->
-  <div id="job-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="card max-w-md w-full p-6 space-y-4">
-      <div class="flex items-center justify-between pb-3 border-b border-dark-700">
-        <h3 class="text-base font-bold text-white">Enqueue Action Job</h3>
-        <button onclick="closeJobModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
-      </div>
-
-      <form id="job-form" onsubmit="submitJobForm(event)" class="space-y-3.5">
-        <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1">Action Type</label>
-          <select id="job-type" onchange="updateJobPayloadFields()" class="w-full px-3 py-2 rounded-lg bg-dark-900 border border-dark-600 text-xs text-white focus:outline-none focus:border-indigo-500">
-            <option value="STORY_VIEW">STORY_VIEW (View target prospect stories)</option>
-            <option value="COMPETITOR_SIPHON">COMPETITOR_SIPHON (Siphon commenters from competitor)</option>
-            <option value="POST_ENGAGE">POST_ENGAGE (Engage specific post ID)</option>
-            <option value="HASHTAG_ENGAGE">HASHTAG_ENGAGE (Explore and engage hashtag)</option>
+          <label class="block text-[11px] text-slate-400 mb-1">Safety Tier</label>
+          <select id="ob-safety" class="field-glass w-full px-3 py-2 text-xs">
+            <option value="safe">Safe Warmup (Recommended)</option>
+            <option value="balanced">Balanced (Aged 30+ Days)</option>
+            <option value="active">Active Growth</option>
           </select>
         </div>
+      </div>
 
+      <!-- Cookie Pane -->
+      <div id="ob-pane-cookie" class="space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="text-[11px] font-semibold text-slate-300">Paste Cookies JSON, Cookie String, Netscape txt, or
+            SessionID</label>
+          <span id="ob-cookie-status" class="text-[11px] text-slate-400">Waiting for paste...</span>
+        </div>
+        <textarea id="ob-cookies-input" rows="5" oninput="previewCookiePaste()"
+          placeholder='Paste Cookie-Editor JSON array, HTTP "sessionid=...; csrftoken=...", or raw sessionid token...'
+          class="field-glass w-full px-3 py-2 text-xs font-mono"></textarea>
+      </div>
+
+      <!-- Credentials Pane -->
+      <div id="ob-pane-credentials" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1">Target Account / Handle</label>
-          <input type="text" id="job-target" required placeholder="e.g. prospect_handle or competitor_brand" class="w-full px-3 py-2 rounded-lg bg-dark-900 border border-dark-600 text-xs text-white focus:outline-none focus:border-indigo-500" />
+          <label class="block text-[11px] text-slate-400 mb-1">Password</label>
+          <input id="ob-password" type="password" placeholder="Instagram password"
+            class="field-glass w-full px-3 py-2 text-xs" />
         </div>
-
         <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1">Assign to Account (Optional)</label>
-          <select id="job-account-select" class="w-full px-3 py-2 rounded-lg bg-dark-900 border border-dark-600 text-xs text-white focus:outline-none focus:border-indigo-500">
-            <option value="">Any Available Account</option>
-          </select>
+          <label class="block text-[11px] text-slate-400 mb-1">2FA TOTP Secret or Code (Optional)</label>
+          <input id="ob-totp" type="text" placeholder="Base32 secret or 6-digit code"
+            class="field-glass w-full px-3 py-2 text-xs" />
         </div>
+      </div>
 
-        <div class="pt-2 flex justify-end gap-2.5">
-          <button type="button" onclick="closeJobModal()" class="px-4 py-2 rounded-lg bg-dark-700 hover:bg-dark-600 text-xs font-medium text-slate-300 transition">Cancel</button>
-          <button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-medium text-white transition">Enqueue Job</button>
+      <!-- Browser Pane -->
+      <div id="ob-pane-browser" class="hidden glass-subtle p-3 text-xs text-slate-300">
+        Opens a browser window with this account's dedicated profile so you can sign in and close when finished.
+      </div>
+
+      <!-- Collapsible Advanced -->
+      <details class="glass-subtle p-3 text-xs">
+        <summary class="cursor-pointer font-semibold text-slate-300">Optional: Proxy, Custom Account ID &amp; Hashtags
+        </summary>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-2.5">
+          <input id="ob-id" type="text" placeholder="Auto ID (e.g. profile_15)"
+            class="field-glass px-3 py-1.5 text-xs" />
+          <input id="ob-proxy" type="text" placeholder="http://user:pass@ip:port (optional)"
+            class="field-glass px-3 py-1.5 text-xs" />
+          <input id="ob-hashtags" type="text" placeholder="coaching, fitness, content"
+            class="field-glass sm:col-span-2 px-3 py-1.5 text-xs" />
+          <textarea id="ob-context" rows="2" placeholder="Offer context (defaults to workspace offer)"
+            class="field-glass sm:col-span-2 px-3 py-1.5 text-xs"></textarea>
         </div>
-      </form>
+      </details>
+
+      <div class="flex justify-end gap-2 pt-1">
+        <button onclick="closeModal('connect-account-modal')"
+          class="px-4 py-2 rounded-xl btn-ghost text-xs cursor-pointer">Cancel</button>
+        <button id="ob-submit-btn" onclick="submitConnectAccount()"
+          class="px-5 py-2 rounded-xl btn-cue text-xs cursor-pointer">Connect Account</button>
+      </div>
     </div>
   </div>
 
-  <!-- Toast Notification Container -->
-  <div id="toast-container" class="toast hidden">
-    <div id="toast-msg" class="px-4 py-2.5 rounded-lg text-xs font-medium shadow-2xl flex items-center gap-2"></div>
+  <!-- ======================================================================
+       BULK IMPORT LEADS MODAL
+       ====================================================================== -->
+  <div id="import-leads-modal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+    <div class="glass-modal rounded-2xl w-full max-w-lg p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white">Import Leads</h3>
+          <p class="text-[11px] text-slate-400">Paste profile URLs or @usernames. Existing contacts are skipped
+            automatically.</p>
+        </div>
+        <button onclick="closeModal('import-leads-modal')"
+          class="p-1.5 rounded-lg btn-ghost text-xs cursor-pointer">✕</button>
+      </div>
+      <textarea id="bulk-leads-text" rows="7"
+        placeholder="https://www.instagram.com/coachedbyryan/&#10;@elysiumcoaching&#10;davidamor_g"
+        class="field-glass w-full px-3 py-2 text-xs font-mono"></textarea>
+      <div class="flex items-center justify-between gap-2">
+        <button onclick="importFromCoachCsv()" class="px-3 py-1.5 rounded-lg btn-ghost text-xs cursor-pointer">Load
+          Coach List (25)</button>
+        <div class="flex gap-2">
+          <button onclick="closeModal('import-leads-modal')"
+            class="px-3.5 py-2 rounded-xl btn-ghost text-xs cursor-pointer">Cancel</button>
+          <button onclick="submitBulkLeads()" class="px-4 py-2 rounded-xl btn-cue text-xs cursor-pointer">Import &amp;
+            Queue</button>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <!-- JAVASCRIPT APP LOGIC -->
-  <script>
-    let currentLoginAccountId = null;
-    let accountsData = [];
-    let currentAiTestTask = 'comment';
-    let allLogsCache = [];
+  <!-- ======================================================================
+       RE-AUTH / SMART COOKIE MODAL FOR EXISTING ACCOUNT
+       ====================================================================== -->
+  <div id="reauth-modal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+    <div class="glass-modal rounded-2xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="reauth-title" class="text-base font-bold text-white">Update Session Cookies</h3>
+        <button onclick="closeModal('reauth-modal')"
+          class="p-1.5 rounded-lg btn-ghost text-xs cursor-pointer">✕</button>
+      </div>
+      <input type="hidden" id="reauth-account-id" />
+      <textarea id="reauth-cookie-input" rows="5"
+        placeholder="Paste Cookie-Editor JSON, Cookie header string, or raw sessionid..."
+        class="field-glass w-full px-3 py-2 text-xs font-mono"></textarea>
+      <div class="flex justify-between items-center gap-2">
+        <button onclick="launchVisualBrowserLogin()"
+          class="px-3 py-1.5 rounded-lg btn-ghost text-xs cursor-pointer">Open Visual Chrome</button>
+        <div class="flex gap-2">
+          <button onclick="closeModal('reauth-modal')"
+            class="px-3 py-1.5 rounded-lg btn-ghost text-xs cursor-pointer">Cancel</button>
+          <button onclick="submitReauthCookies()" class="px-4 py-1.5 rounded-lg btn-cue text-xs cursor-pointer">Save
+            Cookies</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
-    // --- Tab Switching ---
-    function switchTab(tabId) {
-      const tabs = ['accounts', 'ai', 'crm', 'queue', 'logs', 'system'];
-      tabs.forEach(t => {
-        const content = document.getElementById(`tab-content-${t}`);
-        const btn = document.getElementById(`tab-btn-${t}`);
-        if (t === tabId) {
-          content.classList.remove('hidden');
-          btn.classList.add('active', 'border-indigo-500', 'text-white');
-          btn.classList.remove('border-transparent', 'text-slate-400');
-        } else {
-          content.classList.add('hidden');
-          btn.classList.remove('active', 'border-indigo-500', 'text-white');
-          btn.classList.add('border-transparent', 'text-slate-400');
-        }
-      });
+  <!-- ======================================================================
+       ENQUEUE ACTION JOB MODAL
+       ====================================================================== -->
+  <div id="job-modal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+    <div class="glass-modal rounded-2xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Schedule Manual Task</h3>
+        <button onclick="closeModal('job-modal')" class="p-1.5 rounded-lg btn-ghost text-xs cursor-pointer">✕</button>
+      </div>
+      <div class="space-y-3">
+        <select id="job-type" class="field-glass w-full px-3 py-2 text-xs">
+          <option value="STORY_VIEW">Story View (Watch target story)</option>
+          <option value="COMPETITOR_SIPHON">Competitor Leads (Collect from followers)</option>
+          <option value="HASHTAG">Hashtag Browse (Explore posts)</option>
+          <option value="POST_ENGAGE">Post Engage (Target post code)</option>
+          <option value="DM_REPLY">Inbox Check (Check unread replies)</option>
+        </select>
+        <select id="job-account" class="field-glass w-full px-3 py-2 text-xs">
+          <option value="">Any Available Account</option>
+        </select>
+        <input id="job-target" type="text" placeholder="Username, hashtag, or post link"
+          class="field-glass w-full px-3 py-2 text-xs" />
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('job-modal')"
+          class="px-3.5 py-2 rounded-xl btn-ghost text-xs cursor-pointer">Cancel</button>
+        <button onclick="submitEnqueueJob()" class="px-4 py-2 rounded-xl btn-cue text-xs cursor-pointer">Schedule
+          Task</button>
+      </div>
+    </div>
+  </div>
 
-      if (tabId === 'crm') renderCrmLeads();
-      if (tabId === 'queue') renderActionJobs();
-      if (tabId === 'logs') fetchLogs();
-      if (tabId === 'ai') loadAiConfig();
-    }
-
-    // --- Toast Alert ---
-    function showToast(message, type = 'success') {
-      const c = document.getElementById('toast-container');
-      const m = document.getElementById('toast-msg');
-      c.classList.remove('hidden');
-
-      if (type === 'error') {
-        m.className = 'px-4 py-2.5 rounded-lg text-xs font-medium shadow-2xl flex items-center gap-2 bg-rose-900/90 text-rose-200 border border-rose-500/40';
-        m.innerHTML = `<i class="fa-solid fa-circle-exclamation text-rose-400"></i> ${message}`;
-      } else {
-        m.className = 'px-4 py-2.5 rounded-lg text-xs font-medium shadow-2xl flex items-center gap-2 bg-emerald-900/90 text-emerald-200 border border-emerald-500/40';
-        m.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i> ${message}`;
-      }
-
-      setTimeout(() => { c.classList.add('hidden'); }, 3800);
-    }
-
-    // --- Data Refresh ---
-    async function refreshData() {
-      await Promise.all([fetchStatus(), fetchAccounts()]);
-    }
-
-    async function fetchStatus() {
-      try {
-        const res = await fetch('/api/status');
-        const data = await res.json();
-        document.getElementById('stat-active-workers').innerText = data.activeWorkersCount || 0;
-        document.getElementById('stat-total-accounts').innerText = `${data.accountsCount || 0} accounts configured`;
-        document.getElementById('stat-likes-today').innerText = data.aggregateStats?.likesToday || 0;
-        document.getElementById('stat-comments-today').innerText = data.aggregateStats?.commentsToday || 0;
-        document.getElementById('stat-dms-today').innerText = data.aggregateStats?.dmsToday || 0;
-        document.getElementById('stat-leads-count').innerText = data.aggregateStats?.totalLeads || 0;
-      } catch (_) {}
-    }
-
-    async function fetchAccounts() {
-      try {
-        const res = await fetch('/api/accounts');
-        const data = await res.json();
-        accountsData = data.accounts || [];
-        renderAccountsList(accountsData);
-        populateAccountSelects(accountsData);
-      } catch (_) {}
-    }
-
-    function populateAccountSelects(accounts) {
-      const selects = [
-        document.getElementById('crm-filter-account'),
-        document.getElementById('log-account-filter'),
-        document.getElementById('job-account-select')
-      ];
-
-      selects.forEach(sel => {
-        if (!sel) return;
-        const currentVal = sel.value;
-        const defaultOption = sel.options[0].outerHTML;
-        sel.innerHTML = defaultOption;
-        accounts.forEach(a => {
-          const opt = document.createElement('option');
-          opt.value = a.id;
-          opt.innerText = `@${a.username} (${a.label || a.id})`;
-          sel.appendChild(opt);
-        });
-        sel.value = currentVal;
-      });
-    }
-
-    // --- Render Accounts Cards ---
-    function renderAccountsList(accounts) {
-      const c = document.getElementById('accounts-container');
-      if (!accounts || accounts.length === 0) {
-        c.innerHTML = `
-          <div class="col-span-full card p-8 text-center space-y-3">
-            <i class="fa-solid fa-users-slash text-3xl text-slate-500"></i>
-            <h3 class="text-sm font-semibold text-white">No accounts registered yet</h3>
-            <p class="text-xs text-slate-400">Click 'Add Account' to register your first Instagram profile.</p>
-            <button onclick="openAddAccountModal()" class="px-3.5 py-1.5 rounded-lg text-xs bg-indigo-600 text-white font-medium">Add First Account</button>
+  <!-- ======================================================================
+       EDIT EXISTING ACCOUNT SETTINGS & MODULES MODAL
+       ====================================================================== -->
+  <div id="edit-account-modal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+    <div class="glass-modal rounded-2xl w-full max-w-lg p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="edit-acc-title" class="text-base font-bold text-white">Account Settings</h3>
+          <p id="edit-acc-device" class="text-[11px] text-slate-400">Dedicated Browser Profile</p>
+        </div>
+        <button onclick="closeModal('edit-account-modal')"
+          class="p-1.5 rounded-lg btn-ghost text-xs cursor-pointer">✕</button>
+      </div>
+      <input type="hidden" id="edit-acc-id" />
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Display Label</label>
+          <input id="edit-acc-label" type="text" class="field-glass w-full px-3 py-1.5 text-xs" />
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Safety Profile</label>
+          <select id="edit-acc-safety" class="field-glass w-full px-3 py-1.5 text-xs">
+            <option value="safe">Safe Warmup</option>
+            <option value="balanced">Balanced</option>
+            <option value="active">Active Growth</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-[11px] text-slate-400 mb-1">Proxy URL (optional)</label>
+          <input id="edit-acc-proxy" type="text" placeholder="http://user:pass@ip:port (blank = local IP)"
+            class="field-glass w-full px-3 py-1.5 text-xs" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-[11px] text-slate-400 mb-1">Target Hashtags (comma-separated)</label>
+          <input id="edit-acc-hashtags" type="text" class="field-glass w-full px-3 py-1.5 text-xs" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-[11px] text-slate-400 mb-1">Account Offer Context</label>
+          <textarea id="edit-acc-context" rows="2" class="field-glass w-full px-3 py-1.5 text-xs"></textarea>
+        </div>
+        <div class="sm:col-span-2 glass-subtle p-2.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-purple-200">Manual Daily Limits (blank = auto randomized)</span>
+            <button type="button" onclick="clearEditAccountLimits()"
+              class="text-[10px] text-slate-400 hover:text-white cursor-pointer">Reset to Auto</button>
           </div>
-        `;
-        return;
-      }
-
-      c.innerHTML = accounts.map(a => {
-        const isAuth = !!a.authenticated;
-        const isRunning = a.workerStatus === 'running';
-
-        return `
-          <div class="card p-4 space-y-3.5 hover:border-slate-700 transition">
-            <div class="flex items-start justify-between">
-              <div class="flex items-center space-x-3">
-                <div class="w-9 h-9 rounded-full bg-dark-700 flex items-center justify-center text-sm font-bold text-white border border-dark-600">
-                  ${a.username.slice(0, 2).toUpperCase()}
-                </div>
-                <div>
-                  <div class="flex items-center gap-1.5">
-                    <span class="text-xs font-bold text-white">@${a.username}</span>
-                    ${a.warmupEnabled ? '<span class="px-1.5 py-0.2 rounded text-[9px] bg-amber-500/10 text-amber-400 border border-amber-500/30">Warmup</span>' : ''}
-                  </div>
-                  <span class="text-[10px] text-slate-400">${a.label || a.id}</span>
-                </div>
-              </div>
-
-              <!-- Auth Status Badge -->
-              ${isAuth
-                ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
-                    <i class="fa-solid fa-check text-[9px]"></i> Auth
-                   </span>`
-                : `<button onclick="openLoginModal('${a.id}', '${a.username}')" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40 hover:bg-amber-500/25 transition flex items-center gap-1">
-                    <i class="fa-solid fa-key text-[9px]"></i> Log In
-                   </button>`
-              }
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-0.5">Likes / Day</label>
+              <input id="edit-acc-limit-likes" type="number" min="0" max="500" placeholder="Auto"
+                class="field-glass w-full px-2.5 py-1 text-xs tabular-nums" />
             </div>
-
-            <!-- Context snippet -->
-            <div class="card-subtle p-2 rounded text-[11px] text-slate-300 line-clamp-2">
-              ${a.targeting?.accountContext ? `<i class="fa-solid fa-quote-left text-slate-500 text-[9px] mr-1"></i>${a.targeting.accountContext}` : '<span class="text-slate-500 italic">No business context configured</span>'}
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-0.5">Comments / Day</label>
+              <input id="edit-acc-limit-comments" type="number" min="0" max="200" placeholder="Auto"
+                class="field-glass w-full px-2.5 py-1 text-xs tabular-nums" />
             </div>
-
-            <!-- Daily Quota Bars -->
-            <div class="grid grid-cols-3 gap-2 text-center text-[10px] py-1 border-y border-dark-700">
-              <div>
-                <span class="text-slate-400 block">Likes</span>
-                <span class="font-bold text-rose-400">${a.stats?.likesToday || 0}</span>
-              </div>
-              <div>
-                <span class="text-slate-400 block">Comments</span>
-                <span class="font-bold text-sky-400">${a.stats?.commentsToday || 0}</span>
-              </div>
-              <div>
-                <span class="text-slate-400 block">DMs</span>
-                <span class="font-bold text-emerald-400">${a.stats?.dmsToday || 0}</span>
-              </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-0.5">Cold DMs / Day</label>
+              <input id="edit-acc-limit-dms" type="number" min="0" max="100" placeholder="Auto"
+                class="field-glass w-full px-2.5 py-1 text-xs tabular-nums" />
             </div>
-
-            <!-- Account Actions -->
-            <div class="flex items-center justify-between pt-1">
-              <div class="flex items-center gap-1.5">
-                ${isRunning
-                  ? `<button onclick="toggleWorker('${a.id}', 'stop')" class="px-2.5 py-1 rounded text-[11px] bg-rose-600/20 text-rose-300 border border-rose-500/30 hover:bg-rose-600/30 transition flex items-center gap-1">
-                      <i class="fa-solid fa-stop text-[9px]"></i> Stop
-                     </button>`
-                  : `<button onclick="toggleWorker('${a.id}', 'start')" class="px-2.5 py-1 rounded text-[11px] bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-600/30 transition flex items-center gap-1">
-                      <i class="fa-solid fa-play text-[9px]"></i> Start
-                     </button>`
-                }
-                <button onclick="openLoginModal('${a.id}', '${a.username}')" title="Authentication / Session Cookies" class="px-2 py-1 rounded text-[11px] bg-dark-700 hover:bg-dark-600 text-slate-300 border border-dark-600 transition">
-                  <i class="fa-solid fa-key"></i>
-                </button>
-                <button onclick="openEditAccountModal('${a.id}')" title="Configure Account" class="px-2 py-1 rounded text-[11px] bg-dark-700 hover:bg-dark-600 text-slate-300 border border-dark-600 transition">
-                  <i class="fa-solid fa-pen-to-square"></i>
-                </button>
-              </div>
-
-              <div class="flex items-center gap-1.5">
-                <button onclick="inspectAccountLogs('${a.id}')" title="View Logs" class="text-slate-400 hover:text-white text-xs p-1">
-                  <i class="fa-solid fa-terminal"></i>
-                </button>
-                <button onclick="deleteAccount('${a.id}')" title="Delete Account" class="text-slate-400 hover:text-rose-400 text-xs p-1">
-                  <i class="fa-solid fa-trash"></i>
-                </button>
-              </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-0.5">Reels Target</label>
+              <input id="edit-acc-limit-reels" type="number" min="0" max="500" placeholder="Auto"
+                class="field-glass w-full px-2.5 py-1 text-xs tabular-nums" />
             </div>
           </div>
-        `;
-      }).join('');
-    }
+        </div>
+        <div class="sm:col-span-2 flex flex-wrap gap-3 text-xs text-slate-200 pt-1">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="mod-hashtagLike" type="checkbox"
+              class="accent-purple-500" /> Likes</label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="mod-hashtagComment" type="checkbox"
+              class="accent-purple-500" /> Comments</label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="mod-coldDm" type="checkbox"
+              class="accent-purple-500" /> Cold DM</label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="mod-dmReply" type="checkbox"
+              class="accent-purple-500" /> Inbound DM Reply</label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="edit-acc-warmup" type="checkbox"
+              class="accent-emerald-500" /> Warmup Mode</label>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button onclick="closeModal('edit-account-modal')"
+          class="px-3.5 py-2 rounded-xl btn-ghost text-xs cursor-pointer">Cancel</button>
+        <button onclick="saveEditAccount()" class="px-4 py-2 rounded-xl btn-cue text-xs cursor-pointer">Save
+          Changes</button>
+      </div>
+    </div>
+  </div>
 
-    // --- Worker Start / Stop ---
-    async function toggleWorker(accountId, action) {
-      try {
-        const res = await fetch(`/api/accounts/${accountId}/${action}`, { method: 'POST' });
-        const data = await res.json();
-        showToast(data.message || `Worker ${action} executed`);
-        await refreshData();
-      } catch (e) {
-        showToast(`Failed to ${action} worker: ${e.message}`, 'error');
-      }
-    }
+  <!-- Toast Notification Stack -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-sm"></div>
 
-    // --- Account Delete ---
-    async function deleteAccount(accountId) {
-      if (!confirm(`Are you sure you want to permanently delete account "${accountId}"?`)) return;
-      try {
-        const res = await fetch(`/api/accounts/${accountId}`, { method: 'DELETE' });
-        const data = await res.json();
-        showToast(data.message || 'Account removed');
-        await refreshData();
-      } catch (e) {
-        showToast(`Failed deleting account: ${e.message}`, 'error');
-      }
-    }
-
-    // --- LOGIN MODAL & METHODS ---
-    function openLoginModal(accountId, username) {
-      currentLoginAccountId = accountId;
-      document.getElementById('login-modal-subtitle').innerText = `Authenticate session for @${username} (${accountId})`;
-      document.getElementById('cred-username').value = username;
-      document.getElementById('cookie-input').value = '';
-      setLoginMethod('cookie');
-      document.getElementById('login-modal').classList.remove('hidden');
-    }
-
-    function closeLoginModal() {
-      document.getElementById('login-modal').classList.add('hidden');
-      currentLoginAccountId = null;
-    }
-
-    function setLoginMethod(method) {
-      const methods = ['cookie', 'credentials', 'browser'];
-      methods.forEach(m => {
-        const content = document.getElementById(`login-method-${m}`);
-        const tab = document.getElementById(`login-tab-${m}`);
-        if (m === method) {
-          content.classList.remove('hidden');
-          tab.className = 'py-1.5 rounded-md font-medium bg-dark-700 text-white transition';
-        } else {
-          content.classList.add('hidden');
-          tab.className = 'py-1.5 rounded-md font-medium text-slate-400 hover:text-white transition';
-        }
-      });
-    }
-
-    async function submitCookieLogin() {
-      if (!currentLoginAccountId) return;
-      const input = document.getElementById('cookie-input').value.trim();
-      if (!input) {
-        showToast('Please enter your sessionid or cookies JSON', 'error');
-        return;
-      }
-
-      let payload = {};
-      if (input.startsWith('[') || input.startsWith('{')) {
-        try {
-          payload.cookies = JSON.parse(input);
-        } catch (_) {
-          showToast('Invalid JSON format for cookies', 'error');
-          return;
-        }
-      } else {
-        payload.sessionid = input;
-      }
-
-      try {
-        const res = await fetch(`/api/accounts/${currentLoginAccountId}/login/cookie`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        if (res.ok) {
-          showToast(data.message || 'Session cookies saved successfully!');
-          closeLoginModal();
-          await refreshData();
-        } else {
-          showToast(data.error || 'Failed saving session', 'error');
-        }
-      } catch (e) {
-        showToast(`Cookie auth failed: ${e.message}`, 'error');
-      }
-    }
-
-    async function submitCredentialLogin() {
-      if (!currentLoginAccountId) return;
-      const btn = document.getElementById('cred-submit-btn');
-      const username = document.getElementById('cred-username').value.trim();
-      const password = document.getElementById('cred-password').value;
-      const totpCode = document.getElementById('cred-totp').value.trim();
-
-      if (!password) {
-        showToast('Password is required', 'error');
-        return;
-      }
-
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Authenticating with Instagram...';
-
-      try {
-        const res = await fetch(`/api/accounts/${currentLoginAccountId}/login/credentials`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username, password, totpCode })
-        });
-        const data = await res.json();
-        if (data.status === '2FA_REQUIRED') {
-          showToast('2FA required: Enter your 2FA OTP code and click submit again.', 'error');
-          document.getElementById('cred-totp').focus();
-        } else if (res.ok && data.authenticated) {
-          showToast(data.message || 'Logged in successfully!');
-          closeLoginModal();
-          await refreshData();
-        } else {
-          showToast(data.error || 'Login rejected by Instagram', 'error');
-        }
-      } catch (e) {
-        showToast(`Login failed: ${e.message}`, 'error');
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In via Headless Playwright';
-      }
-    }
-
-    async function launchVisualBrowser() {
-      if (!currentLoginAccountId) return;
-      try {
-        const res = await fetch(`/api/accounts/${currentLoginAccountId}/login/browser`, { method: 'POST' });
-        const data = await res.json();
-        showToast(data.message || 'Browser launched!');
-      } catch (e) {
-        showToast(`Failed launching browser: ${e.message}`, 'error');
-      }
-    }
-
-    async function checkAuthStatus(accountId) {
-      if (!accountId) return;
-      try {
-        const res = await fetch(`/api/accounts/${accountId}/login/status`);
-        const data = await res.json();
-        if (data.authenticated) {
-          showToast(`Account "${accountId}" is Authenticated!`);
-          closeLoginModal();
-          await refreshData();
-        } else {
-          showToast(`Account "${accountId}" is not yet authenticated.`, 'error');
-        }
-      } catch (e) {
-        showToast(`Status check failed: ${e.message}`, 'error');
-      }
-    }
-
-    // --- ADD / EDIT ACCOUNT MODAL ---
-    function openAddAccountModal() {
-      document.getElementById('account-modal-title').innerText = 'Provision New Account';
-      document.getElementById('acc-edit-mode').value = 'add';
-      document.getElementById('acc-id').disabled = false;
-      document.getElementById('account-form').reset();
-      document.getElementById('account-modal').classList.remove('hidden');
-    }
-
-    function openEditAccountModal(accountId) {
-      const acc = accountsData.find(a => a.id === accountId);
-      if (!acc) return;
-
-      document.getElementById('account-modal-title').innerText = `Configure Account @${acc.username}`;
-      document.getElementById('acc-edit-mode').value = 'edit';
-      document.getElementById('acc-id').value = acc.id;
-      document.getElementById('acc-id').disabled = true;
-      document.getElementById('acc-username').value = acc.username;
-      document.getElementById('acc-label').value = acc.label || '';
-      document.getElementById('acc-profile').value = acc.safetyProfile || 'balanced';
-      document.getElementById('acc-context').value = acc.targeting?.accountContext || '';
-      document.getElementById('acc-hashtags').value = (acc.targeting?.hashtags || []).join(', ');
-      document.getElementById('acc-proxy').value = acc.proxy?.server || (typeof acc.proxy === 'string' ? acc.proxy : '');
-      document.getElementById('acc-totp').value = acc.totpSecret || '';
-      document.getElementById('acc-warmup').checked = !!acc.warmupEnabled;
-
-      document.getElementById('account-modal').classList.remove('hidden');
-    }
-
-    function closeAccountModal() {
-      document.getElementById('account-modal').classList.add('hidden');
-    }
-
-    async function submitAccountForm(e) {
-      e.preventDefault();
-      const mode = document.getElementById('acc-edit-mode').value;
-      const id = document.getElementById('acc-id').value.trim();
-      const payload = {
-        id,
-        username: document.getElementById('acc-username').value.trim(),
-        label: document.getElementById('acc-label').value.trim(),
-        safetyProfile: document.getElementById('acc-profile').value,
-        context: document.getElementById('acc-context').value.trim(),
-        hashtags: document.getElementById('acc-hashtags').value.trim(),
-        proxy: document.getElementById('acc-proxy').value.trim(),
-        totpSecret: document.getElementById('acc-totp').value.trim(),
-        warmup: document.getElementById('acc-warmup').checked,
-        warmupEnabled: document.getElementById('acc-warmup').checked,
-      };
-
-      try {
-        const url = mode === 'add' ? '/api/accounts' : `/api/accounts/${id}`;
-        const method = mode === 'add' ? 'POST' : 'PATCH';
-        const res = await fetch(url, {
-          method,
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        if (res.ok) {
-          showToast(data.message || 'Account saved successfully!');
-          closeAccountModal();
-          await refreshData();
-        } else {
-          showToast(data.error || 'Failed saving account', 'error');
-        }
-      } catch (err) {
-        showToast(`Account save error: ${err.message}`, 'error');
-      }
-    }
-
-    // --- AI CONFIGURATION & STUDIO ---
-    async function loadAiConfig() {
-      try {
-        const res = await fetch('/api/ai/config');
-        const data = await res.json();
-        document.getElementById('ai-provider-select').value = data.provider || 'openai';
-        document.getElementById('ai-model-input').value = data.model || 'gpt-4o-mini';
-        document.getElementById('ai-tone-input').value = data.tone || '';
-        document.getElementById('ai-active-badge').innerText = (data.provider || 'openai').toUpperCase();
-        document.getElementById('ai-has-key').innerText = data.hasApiKey ? '● API Key Stored' : '○ No Key Configured';
-      } catch (_) {}
-    }
-
-    async function saveAiConfig(e) {
-      e.preventDefault();
-      const provider = document.getElementById('ai-provider-select').value;
-      const model = document.getElementById('ai-model-input').value.trim();
-      const apiKey = document.getElementById('ai-key-input').value.trim();
-      const tone = document.getElementById('ai-tone-input').value.trim();
-
-      try {
-        const res = await fetch('/api/ai/config', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ provider, model, apiKey, tone })
-        });
-        const data = await res.json();
-        if (res.ok) {
-          showToast('AI configuration saved successfully!');
-          document.getElementById('ai-active-badge').innerText = provider.toUpperCase();
-          document.getElementById('ai-key-input').value = '';
-          await loadAiConfig();
-        } else {
-          showToast(data.error || 'Failed saving AI configuration', 'error');
-        }
-      } catch (err) {
-        showToast(`AI save failed: ${err.message}`, 'error');
-      }
-    }
-
-    function setAiTestTask(task) {
-      currentAiTestTask = task;
-      ['comment', 'classify_dm', 'dm_reply'].forEach(t => {
-        const btn = document.getElementById(`task-btn-${t}`);
-        if (t === task) {
-          btn.className = 'py-1.5 rounded-lg text-xs font-medium bg-dark-700 text-white border border-indigo-500 transition';
-        } else {
-          btn.className = 'py-1.5 rounded-lg text-xs font-medium bg-dark-900 text-slate-400 border border-dark-600 transition';
-        }
-      });
-
-      const l1 = document.getElementById('ai-test-label-1');
-      const i1 = document.getElementById('ai-test-input-1');
-      const l2 = document.getElementById('ai-test-label-2');
-      const i2 = document.getElementById('ai-test-input-2');
-
-      if (task === 'comment') {
-        l1.innerText = 'Post Caption';
-        i1.value = 'Just launched our new product after 6 months of intense building! Let me know what you think.';
-        l2.innerText = 'Target Username';
-        i2.value = 'founder_alex';
-      } else if (task === 'classify_dm') {
-        l1.innerText = 'Incoming Direct Message';
-        i1.value = 'Hey! We have a $5,000/month budget for growth. Can your agency manage our paid ads and outreach?';
-        l2.innerText = 'Sender Username';
-        i2.value = 'prospect_ceo';
-      } else {
-        l1.innerText = 'Inbound Prospect Message';
-        i1.value = 'What are your rates for Instagram growth and DM management?';
-        l2.innerText = 'Sender Username';
-        i2.value = 'growth_buyer';
-      }
-    }
-
-    async function runAiTest() {
-      const btn = document.getElementById('ai-test-run-btn');
-      const out = document.getElementById('ai-test-output-box');
-      const input1 = document.getElementById('ai-test-input-1').value.trim();
-      const input2 = document.getElementById('ai-test-input-2').value.trim();
-
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Executing AI Request...';
-      out.innerHTML = '<span class="text-slate-400"><i class="fa-solid fa-circle-notch animate-spin mr-1"></i> Calling configured AI endpoint...</span>';
-
-      try {
-        const payload = { task: currentAiTestTask };
-        if (currentAiTestTask === 'comment') {
-          payload.caption = input1;
-          payload.username = input2;
-        } else {
-          payload.message = input1;
-          payload.username = input2;
-        }
-
-        const res = await fetch('/api/ai/test', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-
-        if (res.ok) {
-          if (data.task === 'comment') {
-            out.innerHTML = `
-              <div class="flex items-center justify-between pb-1 border-b border-dark-700 text-[10px]">
-                <span class="text-emerald-400 font-semibold"><i class="fa-solid fa-check mr-1"></i> Generated Comment</span>
-                <span class="text-slate-500">${data.latencyMs}ms · ${data.model}</span>
-              </div>
-              <div class="text-sm font-medium text-white pt-1">"${data.comment}"</div>
-            `;
-          } else if (data.task === 'classify_dm') {
-            const r = data.result || {};
-            out.innerHTML = `
-              <div class="flex items-center justify-between pb-1 border-b border-dark-700 text-[10px]">
-                <span class="text-amber-400 font-semibold"><i class="fa-solid fa-tag mr-1"></i> Intent Classification</span>
-                <span class="text-slate-500">${data.latencyMs}ms · ${data.model}</span>
-              </div>
-              <div class="grid grid-cols-2 gap-2 pt-1 text-xs">
-                <div><span class="text-slate-400">Classified Intent:</span> <span class="font-bold text-amber-400">${r.intent || 'UNKNOWN'}</span></div>
-                <div><span class="text-slate-400">Confidence:</span> <span class="font-medium text-white">${r.confidence ? Math.round(r.confidence * 100) + '%' : 'N/A'}</span></div>
-                <div><span class="text-slate-400">Extracted Budget:</span> <span class="font-bold text-emerald-400">${r.extractedBudget || 'None'}</span></div>
-                <div><span class="text-slate-400">Summary:</span> <span class="text-slate-300">${r.summary || 'None'}</span></div>
-              </div>
-            `;
-          } else {
-            out.innerHTML = `
-              <div class="flex items-center justify-between pb-1 border-b border-dark-700 text-[10px]">
-                <span class="text-sky-400 font-semibold"><i class="fa-solid fa-reply mr-1"></i> Generated DM Reply</span>
-                <span class="text-slate-500">${data.latencyMs}ms · ${data.model}</span>
-              </div>
-              <div class="text-sm font-medium text-white pt-1">"${data.reply}"</div>
-            `;
-          }
-        } else {
-          out.innerHTML = `<span class="text-rose-400"><i class="fa-solid fa-triangle-exclamation mr-1"></i> ${data.error}</span>`;
-        }
-      } catch (err) {
-        out.innerHTML = `<span class="text-rose-400"><i class="fa-solid fa-triangle-exclamation mr-1"></i> ${err.message}</span>`;
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-play text-[11px]"></i> Run Live AI Test';
-      }
-    }
-
-    // --- LEAD CRM PIPELINE ---
-    async function renderCrmLeads() {
-      const accountFilter = document.getElementById('crm-filter-account')?.value || '';
-      try {
-        const url = accountFilter ? `/api/leads?accountId=${accountFilter}` : '/api/leads';
-        const res = await fetch(url);
-        const data = await res.json();
-        const leads = data.leads || [];
-
-        const stages = ['NEW', 'CONTACTED', 'QUALIFIED', 'CALL_BOOKED', 'CLOSED'];
-        stages.forEach(st => {
-          const stageLeads = leads.filter(l => l.status === st);
-          document.getElementById(`badge-${st}`).innerText = stageLeads.length;
-          const container = document.getElementById(`cards-${st}`);
-
-          if (stageLeads.length === 0) {
-            container.innerHTML = '<div class="text-[11px] text-slate-600 text-center py-6 italic">No prospects in stage</div>';
-            return;
-          }
-
-          container.innerHTML = stageLeads.map(lead => `
-            <div class="lead-card p-3 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-xs text-white">@${lead.instagram_user}</span>
-                <span class="px-1.5 py-0.2 rounded text-[9px] font-semibold ${lead.intent === 'HOT_LEAD' ? 'bg-amber-500/20 text-amber-300' : 'bg-dark-700 text-slate-300'}">${lead.intent}</span>
-              </div>
-
-              ${lead.extracted_budget ? `<div class="text-[10px] font-bold text-emerald-400"><i class="fa-solid fa-dollar-sign mr-1"></i>${lead.extracted_budget}</div>` : ''}
-
-              ${lead.initial_message ? `<div class="text-[10px] text-slate-400 line-clamp-2">"${lead.initial_message}"</div>` : ''}
-
-              <div class="flex items-center justify-between pt-1 border-t border-dark-700/60 text-[10px]">
-                <select onchange="updateLeadStage('${lead.id}', this.value)" class="bg-dark-900 border border-dark-600 text-slate-300 rounded px-1.5 py-0.5 text-[9px]">
-                  <option value="NEW" ${lead.status === 'NEW' ? 'selected' : ''}>NEW</option>
-                  <option value="CONTACTED" ${lead.status === 'CONTACTED' ? 'selected' : ''}>CONTACTED</option>
-                  <option value="QUALIFIED" ${lead.status === 'QUALIFIED' ? 'selected' : ''}>QUALIFIED</option>
-                  <option value="CALL_BOOKED" ${lead.status === 'CALL_BOOKED' ? 'selected' : ''}>CALL_BOOKED</option>
-                  <option value="CLOSED" ${lead.status === 'CLOSED' ? 'selected' : ''}>CLOSED</option>
-                </select>
-                <button onclick="deleteLeadCard('${lead.id}')" title="Delete lead" class="text-slate-500 hover:text-rose-400"><i class="fa-solid fa-trash text-[9px]"></i></button>
-              </div>
-            </div>
-          `).join('');
-        });
-      } catch (_) {}
-    }
-
-    async function updateLeadStage(leadId, newStatus) {
-      try {
-        await fetch(`/api/leads/${leadId}`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ status: newStatus })
-        });
-        showToast(`Lead moved to ${newStatus}`);
-        await renderCrmLeads();
-      } catch (e) {
-        showToast(`Status update error: ${e.message}`, 'error');
-      }
-    }
-
-    async function deleteLeadCard(leadId) {
-      if (!confirm('Delete this lead from CRM?')) return;
-      try {
-        await fetch(`/api/leads/${leadId}`, { method: 'DELETE' });
-        showToast('Lead deleted');
-        await renderCrmLeads();
-      } catch (e) {
-        showToast(`Delete error: ${e.message}`, 'error');
-      }
-    }
-
-    // --- ACTION QUEUE ---
-    async function renderActionJobs() {
-      try {
-        const res = await fetch('/api/jobs');
-        const data = await res.json();
-        const jobs = data.jobs || [];
-        const tbody = document.getElementById('jobs-table-body');
-
-        if (jobs.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-500 italic">No action jobs in queue. Click 'Enqueue Custom Action' to schedule tasks.</td></tr>`;
-          return;
-        }
-
-        tbody.innerHTML = jobs.map(j => {
-          let payloadStr = j.payload;
-          try {
-            const p = JSON.parse(j.payload);
-            payloadStr = p.username || p.competitor || p.hashtag || p.postId || JSON.stringify(p);
-          } catch (_) {}
-
-          return `
-            <tr class="hover:bg-dark-900/50 transition">
-              <td class="py-2.5 px-4 font-mono text-[11px] text-slate-400">${j.id.slice(0, 16)}</td>
-              <td class="py-2.5 px-4 font-bold text-white">${j.type}</td>
-              <td class="py-2.5 px-4 text-slate-300">${payloadStr}</td>
-              <td class="py-2.5 px-4 text-slate-400">${j.assigned_account_id ? `@${j.assigned_account_id}` : 'Any Account'}</td>
-              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded text-[10px] font-semibold ${j.status === 'COMPLETED' ? 'bg-emerald-500/10 text-emerald-400' : j.status === 'FAILED' ? 'bg-rose-500/10 text-rose-400' : 'bg-indigo-500/10 text-indigo-400'}">${j.status}</span></td>
-              <td class="py-2.5 px-4 text-[10px] text-slate-500">${j.created_at ? new Date(j.created_at).toLocaleTimeString() : 'N/A'}</td>
-              <td class="py-2.5 px-4 text-right">
-                <button onclick="cancelJob('${j.id}')" class="text-slate-500 hover:text-rose-400"><i class="fa-solid fa-xmark text-xs"></i></button>
-              </td>
-            </tr>
-          `;
-        }).join('');
-      } catch (_) {}
-    }
-
-    function openEnqueueJobModal() {
-      document.getElementById('job-form').reset();
-      document.getElementById('job-modal').classList.remove('hidden');
-    }
-
-    function closeJobModal() {
-      document.getElementById('job-modal').classList.add('hidden');
-    }
-
-    async function submitJobForm(e) {
-      e.preventDefault();
-      const type = document.getElementById('job-type').value;
-      const target = document.getElementById('job-target').value.trim();
-      const accountId = document.getElementById('job-account-select').value;
-
-      const payload = {};
-      if (type === 'STORY_VIEW') payload.username = target;
-      if (type === 'COMPETITOR_SIPHON') { payload.competitor = target; payload.maxProspects = 15; }
-      if (type === 'POST_ENGAGE') payload.postId = target;
-      if (type === 'HASHTAG_ENGAGE') payload.hashtag = target;
-
-      try {
-        const res = await fetch('/api/jobs', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ type, payload, accountId: accountId || undefined })
-        });
-        const data = await res.json();
-        showToast(data.message || 'Job successfully queued!');
-        closeJobModal();
-        await renderActionJobs();
-      } catch (err) {
-        showToast(`Enqueue error: ${err.message}`, 'error');
-      }
-    }
-
-    async function cancelJob(jobId) {
-      try {
-        await fetch(`/api/jobs/${jobId}`, { method: 'DELETE' });
-        showToast('Job cancelled');
-        await renderActionJobs();
-      } catch (e) {
-        showToast(`Cancel error: ${e.message}`, 'error');
-      }
-    }
-
-    // --- LOGS ---
-    async function fetchLogs() {
-      const accountId = document.getElementById('log-account-filter')?.value || '';
-      const level = document.getElementById('log-level-filter')?.value || '';
-      const term = document.getElementById('log-terminal-output');
-
-      try {
-        let url = `/api/logs?limit=150`;
-        if (accountId) url += `&accountId=${accountId}`;
-        if (level) url += `&level=${level}`;
-
-        const res = await fetch(url);
-        const data = await res.json();
-        allLogsCache = data.logs || [];
-        renderLogsView(allLogsCache);
-      } catch (_) {}
-    }
-
-    function renderLogsView(logs) {
-      const term = document.getElementById('log-terminal-output');
-      if (!logs || logs.length === 0) {
-        term.innerHTML = '<div class="text-slate-500 italic">No logs found matching current filter.</div>';
-        return;
-      }
-
-      term.innerHTML = logs.map(l => {
-        const msg = typeof l === 'string' ? l : l.message;
-        const lvl = typeof l === 'string' ? (msg.includes('ERROR') ? 'error' : msg.includes('WARN') ? 'warn' : 'info') : l.level;
-        const color = lvl === 'error' ? 'text-rose-400' : lvl === 'warn' ? 'text-amber-400' : lvl === 'success' ? 'text-emerald-400' : 'text-slate-300';
-        const time = typeof l === 'object' && l.created_at ? `[${l.created_at}]` : '';
-        const acct = typeof l === 'object' && l.account_id ? `[${l.account_id}]` : '';
-
-        return `<div class="${color} font-mono text-[11px] leading-relaxed">${time} ${acct} ${msg}</div>`;
-      }).join('');
-
-      term.scrollTop = term.scrollHeight;
-    }
-
-    function filterLogsLocally() {
-      const q = document.getElementById('log-search-input').value.toLowerCase();
-      if (!q) {
-        renderLogsView(allLogsCache);
-        return;
-      }
-      const filtered = allLogsCache.filter(l => {
-        const text = typeof l === 'string' ? l : `${l.message} ${l.account_id}`;
-        return text.toLowerCase().includes(q);
-      });
-      renderLogsView(filtered);
-    }
-
-    function inspectAccountLogs(accountId) {
-      switchTab('logs');
-      const sel = document.getElementById('log-account-filter');
-      if (sel) {
-        sel.value = accountId;
-        fetchLogs();
-      }
-    }
-
-    // --- SYSTEM & MAINTENANCE ---
-    async function triggerMaintenancePrune() {
-      if (!confirm('Run 14-day historical log pruning and SQLite WAL truncation?')) return;
-      try {
-        const res = await fetch('/api/maintenance/prune', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ daysLogs: 14, daysInteractions: 60 })
-        });
-        const data = await res.json();
-        showToast(data.message || 'Prune completed successfully');
-      } catch (e) {
-        showToast(`Prune error: ${e.message}`, 'error');
-      }
-    }
-
-    async function triggerWalCheckpoint() {
-      try {
-        const res = await fetch('/api/maintenance/checkpoint', { method: 'POST' });
-        const data = await res.json();
-        showToast(data.message || 'WAL Checkpointed');
-      } catch (e) {
-        showToast(`Checkpoint error: ${e.message}`, 'error');
-      }
-    }
-
-    // --- INITIAL BOOTSTRAP ---
-    window.addEventListener('DOMContentLoaded', async () => {
-      await refreshData();
-      setInterval(fetchStatus, 8000);
-    });
-  </script>
+  <script src="/app.js"></script>
 </body>
+
 </html>
