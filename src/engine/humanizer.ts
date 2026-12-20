@@ -1,4 +1,4 @@
-import type { Page, Locator } from 'playwright'; 
+import type { Page, Locator } from 'patchright'; 
 import { getActiveLimits } from '../config';
 
 export interface Point {
@@ -19,6 +19,14 @@ const PACING_SCALE = (() => {
     const n = Number(raw);
     return Number.isFinite(n) && n >= 0 ? n : 1;
 })();
+
+const QWERTY_NEIGHBORS: Record<string, string> = {
+    a: 'sqwz', b: 'vghn', c: 'xdfv', d: 'sfce', e: 'wrsd', f: 'dgcv',
+    g: 'fhvb', h: 'gjbn', i: 'ujko', j: 'hkmn', k: 'jlm', l: 'kpo',
+    m: 'njk', n: 'bmhj', o: 'iklp', p: 'ol', q: 'wa', r: 'etfd',
+    s: 'adwx', t: 'ryfg', u: 'yihj', v: 'cfgb', w: 'qesa', x: 'zsdc',
+    y: 'tuhg', z: 'asx',
+};
 
 export class Humanizer {
     private static currentMousePos: Point = { x: 100, y: 100 };
@@ -108,27 +116,113 @@ export class Humanizer {
         const locator = typeof target === 'string' ? page.locator(target).first() : target;
         try {
             await locator.waitFor({ state: 'visible', timeout: 10000 });
+            await locator.scrollIntoViewIfNeeded().catch(() => {});
             const box = await locator.boundingBox();
             if (!box) {
                 await locator.click();
                 return true;
             }
 
-            // Click within element box avoiding exact center
-            const offsetX = box.width * (0.3 + Math.random() * 0.4);
-            const offsetY = box.height * (0.3 + Math.random() * 0.4);
+            // Click within element box avoiding exact center, with occasional human overshoot + hover hesitation
+            const offsetX = box.width * (0.22 + Math.random() * 0.56);
+            const offsetY = box.height * (0.22 + Math.random() * 0.56);
             const targetX = box.x + offsetX;
             const targetY = box.y + offsetY;
 
+            if (PACING_SCALE > 0 && Math.random() < 0.22) {
+                const overX = targetX + (Math.random() < 0.5 ? -1 : 1) * (14 + Math.random() * 24);
+                const overY = targetY + (Math.random() < 0.5 ? -1 : 1) * (10 + Math.random() * 20);
+                await this.humanMove(page, Math.max(5, overX), Math.max(5, overY));
+                await this.randomPause(0.12, 0.35);
+            }
+
             await this.humanMove(page, targetX, targetY);
-            await this.randomPause(0.08, 0.25);
+            await this.randomPause(0.08, 0.30);
             await page.mouse.down();
-            await this.randomPause(0.04, 0.12);
+            await this.randomPause(0.045, 0.155);
             await page.mouse.up();
-            await this.randomPause(0.1, 0.3);
+            await this.randomPause(0.1, 0.35);
             return true;
         } catch {
             return false;
+        }
+    }
+
+    /**
+     * Simulate harmless human micro-imperfections (misclick on whitespace, scroll overshoot,
+     * mute toggle peek, or hover hesitation) so session interaction traces stay organic.
+     */
+    static async maybeHumanMisclick(page: Page, probability: number = 0.12): Promise<void> {
+        if (PACING_SCALE === 0 || Math.random() >= probability) return;
+        try {
+            const roll = Math.random();
+            if (roll < 0.35) {
+                // Scroll past slightly then correct back
+                const downY = 140 + Math.floor(Math.random() * 260);
+                await page.mouse.wheel(0, downY);
+                await this.randomPause(0.4, 1.3);
+                await page.mouse.wheel(0, -Math.floor(downY * (0.55 + Math.random() * 0.45)));
+                await this.randomPause(0.3, 1.1);
+            } else if (roll < 0.70) {
+                // Harmless cursor wander + tap on empty right-edge margin
+                const vp = page.viewportSize() || { width: 1280, height: 800 };
+                const safeX = Math.max(20, vp.width - 24 - Math.floor(Math.random() * 30));
+                const safeY = 120 + Math.floor(Math.random() * Math.max(100, vp.height - 240));
+                await this.humanMove(page, safeX, safeY);
+                await page.mouse.click(safeX, safeY).catch(() => {});
+                await this.randomPause(0.4, 1.4);
+            } else {
+                // Brief hover hesitation across page body as if deciding where to click
+                const vp = page.viewportSize() || { width: 1280, height: 800 };
+                await this.humanMove(page, 220 + Math.floor(Math.random() * Math.max(200, vp.width - 440)), 180 + Math.floor(Math.random() * Math.max(160, vp.height - 360)));
+                await this.randomPause(0.7, 2.2);
+            }
+        } catch (_) {}
+    }
+
+    /**
+     * Type a multi-line or single-line message safely so embedded newlines NEVER
+     * trigger an unintended Enter/Send keystroke on Instagram.
+     * - When `allowShiftEnter` is true (DM composer / textarea), newlines are entered via Shift+Enter
+     *   so the entire message stays in ONE single message bubble.
+     * - When `allowShiftEnter` is false (single-line inputs like Story reply), newlines are collapsed to spaces.
+     * - Injects occasional adjacent-key typo + Backspace correction so typing rhythms look human while producing exact text.
+     */
+    static async typeSingleMessage(
+        page: Page,
+        text: string,
+        opts: { allowShiftEnter?: boolean; typoRate?: number } = {},
+    ): Promise<void> {
+        const allowShiftEnter = opts.allowShiftEnter ?? true;
+        const typoRate = opts.typoRate ?? (PACING_SCALE > 0 ? 0.035 : 0);
+        let normalized = String(text ?? '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
+        if (!allowShiftEnter) {
+            normalized = normalized.replace(/\s*\n+\s*/g, ' ');
+        } else {
+            normalized = normalized.replace(/\n{3,}/g, '\n\n');
+        }
+
+        for (const ch of normalized) {
+            if (ch === '\n') {
+                await page.keyboard.down('Shift');
+                await page.keyboard.press('Enter');
+                await page.keyboard.up('Shift');
+                await this.randomPause(0.08, 0.25);
+                continue;
+            }
+            const lower = ch.toLowerCase();
+            if (typoRate > 0 && ch === lower && QWERTY_NEIGHBORS[lower] && Math.random() < typoRate) {
+                const pool = QWERTY_NEIGHBORS[lower];
+                const wrong = pool[Math.floor(Math.random() * pool.length)];
+                await page.keyboard.type(wrong, { delay: Humanizer.keystrokeDelay() });
+                await this.randomPause(0.16, 0.42);
+                await page.keyboard.press('Backspace');
+                await this.randomPause(0.08, 0.22);
+            }
+            await page.keyboard.type(ch, { delay: Humanizer.keystrokeDelay() });
+            if (Math.random() < 0.06) {
+                await this.randomPause(0.3, 1.3);
+            }
         }
     }
 
@@ -141,14 +235,7 @@ export class Humanizer {
         await this.humanClick(page, el);
         await this.randomPause(0.2, 0.6);
 
-        for (let i = 0; i < text.length; i++) {
-            await page.keyboard.type(text[i], { delay: Humanizer.keystrokeDelay() });
-
-            // Occasional "thinking" pause mid-sentence, like a real typist.
-            if (Math.random() < 0.06) {
-                await this.randomPause(0.3, 1.1);
-            }
-        }
+        await this.typeSingleMessage(page, text, { allowShiftEnter: true });
         await this.randomPause(0.5, 1.5);
     }
     
@@ -156,9 +243,11 @@ export class Humanizer {
      * Simulate human scrolling (short spurts, occasionally stopping).
      */
     static async humanScroll(page: Page) {
-        for(let i = 0; i < 3; i++) {
-            await page.mouse.wheel(0, Math.floor(Math.random() * 500) + 200);
-            await this.randomPause(0.5, 2.0);
+        const bursts = 1 + Math.floor(Math.random() * 4);
+        for (let i = 0; i < bursts; i++) {
+            const deltaY = Math.floor(Math.random() * 480) + 180;
+            await page.mouse.wheel(0, deltaY);
+            await this.randomPause(0.4, 2.2);
         }
     }
 
@@ -167,8 +256,12 @@ export class Humanizer {
         return Math.floor((Math.random() * 110 + 40) * PACING_SCALE);
     }
 
-    static async cooldownPause() {
+    static async cooldownPause(onStart?: (delaySec: number) => void) {
         const limits = getActiveLimits();
-        await this.randomPause(limits.jitterMinSec, limits.jitterMaxSec);
+        const delaySec = Math.random() * (limits.jitterMaxSec - limits.jitterMinSec) + limits.jitterMinSec;
+        const ms = Math.floor(delaySec * 1000 * PACING_SCALE);
+        if (ms <= 0) return;
+        if (onStart) onStart(Math.ceil(delaySec * PACING_SCALE));
+        return new Promise(r => setTimeout(r, ms));
     }
 }
