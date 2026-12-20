@@ -21,8 +21,8 @@ You can manage accounts, log in, configure AI, monitor live logs, and track lead
 
 ```bash
 # 1. Clone & install
-git clone https://github.com/snipy09/instagram-automation.git
-cd instagram-automation
+git clone https://github.com/snipy09/instagram-outreach-crm.git
+cd instagram-outreach-crm
 npm install
 npx playwright install chromium
 
