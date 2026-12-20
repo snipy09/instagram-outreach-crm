@@ -1,4 +1,4 @@
-import type { Page } from 'playwright';
+import type { Page } from 'patchright';
 import { Humanizer } from './humanizer';
 import { Logger } from '../utils/logger';
 import { QuotaLedger } from '../storage/quota-ledger';
