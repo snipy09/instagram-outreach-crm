@@ -21,8 +21,8 @@ You can manage accounts, log in, configure AI, monitor live logs, and track lead
 
 ```bash
 # 1. Clone & install
-git clone https://github.com/snipy09/instagram-automation.git
-cd instagram-automation
+git clone https://github.com/<your-username>/instagram-outreach-crm.git
+cd instagram-autopilot
 npm install
 npx playwright install chromium
 
@@ -34,14 +34,43 @@ npm run build
 npm run dashboard
 ```
 
-Open **`http://localhost:3456`** in your browser.
+Open **`http://127.0.0.1:3456/`** in your browser.
+
+---
+
+## 🤖 AI Agent / Automated Install Guide
+
+If you are an AI coding agent installing this repository for a user:
+
+1. **Prerequisites**: Node.js `>= 20` (tested on Node `24.18.0`), npm, and Git.
+2. **Install dependencies**:
+   - Run `npm install`.
+   - *Windows / Node 24 note*: If `better-sqlite3@13.0.3` fails in `node-gyp` due to missing Visual Studio C++ Build Tools, run `npm install better-sqlite3@^13.2.0` (which ships a Node 24 prebuilt binary) and verify with `node -e "require('better-sqlite3')"`.
+3. **Install browser**: Run `npx playwright install chromium`.
+4. **Configure `.env`**:
+   - Copy `.env.example` to `.env`.
+   - Set `AI_PROVIDER` (`gemini`, `openai`, `openrouter`, `openclaw`, `ollama`, or `none` for zero-key fallback templates), `AI_MODEL_NAME` (e.g. `gemini-3.8-flash` or `gpt-4o-mini`), `AI_API_KEY`, and optionally comma-separated `AI_API_KEYS` for automatic multi-key rotation.
+   - Leave `RESPECT_SLEEP_WINDOW=false` (default) for on-demand laptop runs, or set `RESPECT_SLEEP_WINDOW=true` for 24/7 server deployments (`SLEEP_START_HOUR`–`SLEEP_END_HOUR`).
+5. **Build & Verify**:
+   - Run `npm run build` (compiles TypeScript and copies `src/dashboard/public` into `dist/dashboard/public`).
+   - Run `npm run validate` to verify `.env` and configuration schemas.
+   - Run `IG_PACING_SCALE=0 npx ts-node tests/dashboard-api.test.ts` (36 API tests) to confirm SQLite + Express endpoints work.
+6. **Start Dashboard**: Run `npm run dashboard` (or `5-Dashboard.bat` on Windows) and serve `http://127.0.0.1:3456/`.
+7. **Authenticate Accounts**:
+   - Prefer **Session Cookie / Cookie-Editor JSON** import (`POST /api/accounts/:id/login/cookie` or via the UI's **Log In → Session Cookie** tab). Cookie-Editor's `sameSite: "no_restriction"`/`null` and `expirationDate` are normalized automatically.
+   - Assign a dedicated `http://user:pass@host:port` proxy and distinct `deviceProfile` per account when running multiple accounts.
 
 ---
 
 ## ✨ Features at a Glance
 
 - **🖥️ Complete Web UI**: Manage accounts, log in via session cookies or credentials, inspect real-time logs, and view your lead pipeline without touching the terminal.
-- **🤖 Direct AI Integration & Live Studio**: Plug-and-play with OpenAI, Gemini, OpenRouter, OpenClaw, or local Ollama. Test comment generation and intent classification live in the UI.
+- **🌱 On-Demand Laptop Warmup & Organic Actions**:
+  - **12–20 min active micro-sessions** with **8–18 min organic breaks** and automatic worker parking once daily warmup targets are reached.
+  - Randomized **Reels scrolling** (`2–7` Reels), **Home Feed scrolling** (`2–6` bursts with occasional upward re-read scrolls), **Story watching** (`1–5` slides), and passive **Saves/Bookmarks**.
+  - Per-account randomized `accountPaceFactor` (`0.8x–1.5x`), per-account shifted sleep windows, `5–35s` pre-check startup stagger, and persistent `AUTH_REQUIRED` auto-lock on checkpoints.
+  - Live **Reels** counter alongside **Likes**, **Comments**, and **DMs** on every account card.
+- **🤖 Direct AI Integration & Studio**: Plug-and-play with OpenAI, Gemini (`gemini-3.8-flash` with `Authorization: Bearer` + multi-key `AI_API_KEYS` fallback rotation), OpenRouter, OpenClaw, or local Ollama. Test comment generation and intent classification live in the UI.
 - **🛡️ Biometric Stealth & Anti-Ban**:
   - Natural **cubic Bézier cursor curves** modeled after Fitts's Law with micro hand-tremor jitter.
   - AudioContext frequency perturbation & Canvas 2D LSB pixel jitter.
@@ -70,7 +99,7 @@ Open **`http://localhost:3456`** in your browser.
 
 ## 🖥️ Web Control Center
 
-Navigate between the dedicated tabs at `http://localhost:3456`:
+Navigate between the dedicated tabs at `http://127.0.0.1:3456/`:
 
 | Tab | What It Does |
 |---|---|
@@ -80,6 +109,10 @@ Navigate between the dedicated tabs at `http://localhost:3456`:
 | **⚡ Action Queue** | Monitor enqueued tasks (`STORY_VIEW`, `COMPETITOR_SIPHON`, `HASHTAG_ENGAGE`, `POST_ENGAGE`) and enqueue custom jobs. |
 | **📜 Live Logs** | Filtered real-time log terminal by account and log level (`INFO`, `WARN`, `ERROR`, `SUCCESS`) with live search. |
 | **🛠️ Maintenance** | 1-click database maintenance, 14-day log pruning, SQLite WAL truncation, and safety profile inspector. |
+
+The dashboard binds to `127.0.0.1` and is intended for use on this computer. In **Accounts & Auth**, add an account, choose its recurring actions (hashtag likes, hashtag comments, and replies to inbound DMs), set its context and warmup, then use that card's **Log In** button and **Start** button. Changes to a running account take effect after stopping and starting that worker. Use **Action Queue** for one-time story, competitor, post, or hashtag jobs.
+
+On Windows, run `1-Install.bat` once, then `5-Dashboard.bat`. `3-Start-Bot.bat` also opens the dashboard. The `npm start` command runs the older single-account loop and does not use the dashboard's per-account automation settings.
 
 ---
 
@@ -177,6 +210,29 @@ The dashboard includes a JSON REST API for custom automations:
 | `/api/ai/test` | `POST` | Run live comment or intent classification test |
 | `/api/logs` | `GET` | Query unified logs (`?accountId=&level=&search=`) |
 | `/api/maintenance/prune` | `POST` | Trigger 14-day log pruning & WAL truncate |
+
+---
+
+## 🚧 Challenge Detection & Account Parking
+
+Every worker probes the live page each cycle for challenge walls (Cloudflare Turnstile/edge, DataDome, Arkose, reCAPTCHA, hCaptcha, Geetest, Friendly, ALTCHA) plus Instagram's own `/challenge/`, `/accounts/suspended/`, `/accounts/login/`, and 2FA checkpoints.
+
+When one is found the worker:
+
+1. logs the kind, confidence and the DOM/URL evidence that matched,
+2. sets the account status to `CHALLENGE` (visible in the dashboard),
+3. sends an alert to every configured webhook (Discord/Slack/Telegram/generic, `CHALLENGE_DETECTED`),
+4. stops instead of retrying a wall that cannot succeed (with `CHALLENGE_HANDOFF=true` it waits for a manual solve first, then resumes).
+
+2FA checkpoints are the one recoverable case: the existing TOTP resolver gets one attempt first.
+
+### Human handoff mode (recommended for real accounts)
+
+Set `CHALLENGE_HANDOFF=true` in `.env`. The worker then launches a **visible** browser window, sends the alert (with a screenshot path under `data/challenges/`), and waits up to `CHALLENGE_HANDOFF_TIMEOUT_MIN` (default 30) for you to clear the wall by hand. It polls the detector every 10–20 s and resumes as soon as the page is clean; if you do nothing it parks the account as usual.
+
+This is the only reliable way past Arkose/DataDome-grade walls — the widget is bound to the session, IP and fingerprint, so a bought token or a solver farm mostly fails and can get the account flagged harder. A human solving in the real session always works.
+
+The identification rules come from the local field guide at [`../challenge-guide`](../challenge-guide/README.md) — 41 chapters of vendor signals, free solvers and paid alternatives. Run `npm run test:challenge` to exercise the detector (no browser needed).
 
 ---
 

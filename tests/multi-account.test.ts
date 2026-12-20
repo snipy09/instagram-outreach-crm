@@ -1,9 +1,16 @@
 import assert from 'assert';
 import fs from 'fs';
 import path from 'path';
+import os from 'os';
+import { config } from '../src/config';
+
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'igmultiacct-test-'));
+(config.paths as any).dataDir = TMP;
+(config.paths as any).statsFile = path.join(TMP, 'stats.json');
+(config.paths as any).logsFile = path.join(TMP, 'app.log');
+
 import { AccountRegistry, Account } from '../src/accounts/registry';
 import { getDb, closeDb } from '../src/storage/db';
-import { config } from '../src/config';
 import { ActionQueue, SmartScheduler } from '../src/queue/scheduler';
 import { migrateLegacyData } from '../src/utils/migrate-legacy';
 

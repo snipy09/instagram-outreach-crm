@@ -153,6 +153,11 @@ async function run() {
     const logoutRes = await request(baseUrl, 'POST', '/api/accounts/ui_tester_acct/logout');
     assert(logoutRes.data.authenticated === false, 'POST /api/accounts/:id/logout revokes authentication');
 
+    // Pre-flight verification flags logged-out account
+    const preflightRes = await request(baseUrl, 'POST', '/api/accounts/verify-preflight', {});
+    assert(preflightRes.status === 200, 'POST /api/accounts/verify-preflight returns HTTP 200');
+    assert(preflightRes.data.readyCount === 0 && preflightRes.data.needsLogin.length === 1, 'Pre-flight detects logged-out account before warmup');
+
     // -----------------------------------------------------------------------
     // 4. Direct AI Settings & Interactive Studio API
     // -----------------------------------------------------------------------

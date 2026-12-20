@@ -52,7 +52,7 @@ const AGENCY = 'We run paid ads for B2B SaaS founders, 5k-15k/mo retainers';
 const FITNESS = 'Online fitness coaching for busy execs, 300/mo';
 
 writeAccount('acc_agency', {
-  id: 'acc_agency', username: 'duxio_main', label: 'Agency', enabled: true,
+  id: 'acc_agency', username: 'agency_main', label: 'Agency', enabled: true,
   authenticated: true, status: 'IDLE', safetyProfile: 'safe', timezone: 'UTC',
   modules: ['hashtagLike', 'dmReply'],
   targeting: { hashtags: ['saas', 'b2b'], accountContext: AGENCY },
