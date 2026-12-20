@@ -1,11 +1,12 @@
 import { BrowserEngine } from '../engine/browser';
 import { Logger } from '../utils/logger';
-import { getDb, AccountRow, upsertAccountRow } from '../storage/db';
+import { getDb, AccountRow, upsertAccountRow, updateAccountStatus, markAccountSessionStart } from '../storage/db';
 import { AccountWorker as EngineWorker } from './worker';
 import { AccountRegistry as FileRegistry } from '../accounts/registry';
 import { AIBrain } from '../ai/brain';
 import { Storage } from '../utils/storage';
 import { config } from '../config';
+import { telemetryBus } from '../utils/event-bus';
 import path from 'path';
 
 // ---------------------------------------------------------------------------
@@ -19,6 +20,7 @@ export interface WorkerState {
   error: string | null;
   startedAt: string | null;
   stoppedAt: string | null;
+  warmupBaseSec?: number;
 }
 
 export class AccountWorker {
@@ -28,6 +30,7 @@ export class AccountWorker {
   error: string | null = null;
   startedAt: string | null = null;
   stoppedAt: string | null = null;
+  warmupBaseSec: number = 0;
 
   /** The real action-loop worker (likes/comments/DMs). */
   private engineWorker: EngineWorker | null = null;
@@ -76,6 +79,7 @@ export class AccountWorker {
       upsertAccountRow({
         id: this.accountId,
         username: acc?.username || this.accountId,
+        label: acc?.label,
         safetyProfile,
         authenticated: true,
         enabled: true,
@@ -88,6 +92,8 @@ export class AccountWorker {
         warmupEnabled: acc?.warmupEnabled,
         warmupStartedAt: acc?.warmupStartedAt,
       });
+      this.warmupBaseSec = markAccountSessionStart(this.accountId, this.startedAt!);
+      telemetryBus.publish('worker_status', { accountId: this.accountId, status: 'running' });
 
       this.engineWorker = new EngineWorker(
         this.accountId,
@@ -97,7 +103,8 @@ export class AccountWorker {
         brain,
         safetyProfile,
         hashtags,
-        acc?.totpSecret
+        acc?.totpSecret,
+        acc?.modules ?? []
       );
 
       // The action loop runs until stop(); don't await it or startAccount()
@@ -136,6 +143,12 @@ export class AccountWorker {
     }
     this.state = 'stopped';
     this.stoppedAt = new Date().toISOString();
+    try {
+      const row = getDb().prepare('SELECT status FROM accounts WHERE id = ?').get(this.accountId) as { status?: string } | undefined;
+      if (row?.status === 'RUNNING') updateAccountStatus(this.accountId, 'IDLE');
+    } catch (_) {}
+    telemetryBus.clearWorkerActivity(this.accountId);
+    telemetryBus.publish('worker_status', { accountId: this.accountId, status: 'stopped' });
     Logger.info(`Worker for account "${this.accountId}" stopped`);
   }
 
@@ -147,6 +160,7 @@ export class AccountWorker {
       error: this.error,
       startedAt: this.startedAt,
       stoppedAt: this.stoppedAt,
+      warmupBaseSec: this.warmupBaseSec,
     };
   }
 }

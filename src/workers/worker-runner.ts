@@ -54,7 +54,8 @@ async function main() {
     brain,
     safetyProfile,
     hashtags,
-    acc.totpSecret
+    acc.totpSecret,
+    acc.modules
   );
 
   // Handle IPC commands from parent process
