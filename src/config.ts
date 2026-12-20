@@ -5,17 +5,32 @@ import fs from 'fs';
 
 dotenv.config();
 
+const parsedApiKeys = Array.from(new Set(
+    [
+        process.env.AI_API_KEY || '',
+        ...(process.env.AI_API_KEYS || '').split(','),
+    ]
+        .map(k => k.trim())
+        .filter(Boolean)
+));
+
 export const config = {
     ai: {
         provider: process.env.AI_PROVIDER || 'openclaw', // openclaw, openai, gemini, openrouter, none
-        apiKey: process.env.AI_API_KEY || '',
+        apiKey: parsedApiKeys[0] || '',
+        apiKeys: parsedApiKeys,
         model: process.env.AI_MODEL_NAME || 'gpt-4o-mini',
         tone: process.env.AI_TONE_INSTRUCTION || 'Act as a friendly, supportive creator. Keep comments short (1-2 sentences), genuine.'
     },
     safety: {
         profile: process.env.SAFETY_PROFILE || 'balanced', // safe, balanced, active
+        respectSleepWindow: process.env.RESPECT_SLEEP_WINDOW === 'true',
         sleepStart: parseInt(process.env.SLEEP_START_HOUR || '23', 10),
-        sleepEnd: parseInt(process.env.SLEEP_END_HOUR || '8', 10)
+        sleepEnd: parseInt(process.env.SLEEP_END_HOUR || '8', 10),
+        // When true the worker opens a visible browser and waits for the operator
+        // to clear a challenge by hand instead of parking the account immediately.
+        challengeHandoff: process.env.CHALLENGE_HANDOFF === 'true',
+        challengeHandoffTimeoutMin: parseInt(process.env.CHALLENGE_HANDOFF_TIMEOUT_MIN || '30', 10)
     },
     targeting: {
         hashtags: (process.env.TARGET_HASHTAGS || 'tech,coding,software').split(',').map(h => h.trim()),
@@ -51,12 +66,25 @@ export const config = {
     },
     paths: {
         // NOTE: resolves to <projectRoot>/data from BOTH src/ (ts-node) and dist/ (compiled).
-        // Previously used '../../data', which escaped the project root and wrote to $HOME.
-        userDataDir: path.join(__dirname, '../data/browser_profile'),
-        dataDir: path.join(__dirname, '../data'),
-        statsFile: path.join(__dirname, '../data/stats.json'),
-        authFile: path.join(__dirname, '../data/auth.json'),
-        logsFile: path.join(__dirname, '../data/app.log')
+        // Supports IG_DATA_DIR override for standalone .exe / AppData deployments.
+        userDataDir: process.env.IG_DATA_DIR
+            ? path.join(path.resolve(process.env.IG_DATA_DIR), 'browser_profile')
+            : path.join(__dirname, '../data/browser_profile'),
+        dataDir: process.env.IG_DATA_DIR
+            ? path.resolve(process.env.IG_DATA_DIR)
+            : path.join(__dirname, '../data'),
+        statsFile: process.env.IG_DATA_DIR
+            ? path.join(path.resolve(process.env.IG_DATA_DIR), 'stats.json')
+            : path.join(__dirname, '../data/stats.json'),
+        authFile: process.env.IG_DATA_DIR
+            ? path.join(path.resolve(process.env.IG_DATA_DIR), 'auth.json')
+            : path.join(__dirname, '../data/auth.json'),
+        logsFile: process.env.IG_DATA_DIR
+            ? path.join(path.resolve(process.env.IG_DATA_DIR), 'app.log')
+            : path.join(__dirname, '../data/app.log'),
+        challengesDir: process.env.IG_DATA_DIR
+            ? path.join(path.resolve(process.env.IG_DATA_DIR), 'challenges')
+            : path.join(__dirname, '../data/challenges')
     }
 };
 
@@ -76,7 +104,7 @@ export const profiles: Record<string, LimitSet> = {
         dailyLikes: 30, hourlyLikes: 8,
         dailyComments: 10, hourlyComments: 3,
         dailyDMs: 15, hourlyDMs: 4,
-        jitterMinSec: 45, jitterMaxSec: 120
+        jitterMinSec: 90, jitterMaxSec: 240
     },
     balanced: {
         dailyLikes: 70, hourlyLikes: 15,
@@ -93,21 +121,21 @@ export const profiles: Record<string, LimitSet> = {
 };
 
 export const warmupPhases: Record<string, LimitSet> = {
-    phase1: { // Days 1-3: Lurk & minimal likes
-        dailyLikes: 5, hourlyLikes: 2,
-        dailyComments: 0, hourlyComments: 0,
+    phase1: { // Days 1-3: Organic Reels & light variable engagement (never a tiny fixed 5/5 wall)
+        dailyLikes: 24, hourlyLikes: 8,
+        dailyComments: 3, hourlyComments: 2,
         dailyDMs: 0, hourlyDMs: 0,
         jitterMinSec: 60, jitterMaxSec: 150
     },
-    phase2: { // Days 4-7: Light engagement
-        dailyLikes: 15, hourlyLikes: 4,
-        dailyComments: 5, hourlyComments: 2,
+    phase2: { // Days 4-7: Moderate variable engagement
+        dailyLikes: 40, hourlyLikes: 10,
+        dailyComments: 8, hourlyComments: 3,
         dailyDMs: 3, hourlyDMs: 1,
         jitterMinSec: 45, jitterMaxSec: 120
     },
     phase3: { // Days 8-14: Safe ramp
-        dailyLikes: 30, hourlyLikes: 8,
-        dailyComments: 10, hourlyComments: 3,
+        dailyLikes: 60, hourlyLikes: 14,
+        dailyComments: 14, hourlyComments: 4,
         dailyDMs: 10, hourlyDMs: 3,
         jitterMinSec: 35, jitterMaxSec: 90
     }
@@ -118,6 +146,65 @@ export function getWarmupLimits(daysOld: number, baseProfile: string = 'balanced
     if (daysOld <= 7) return warmupPhases.phase2;
     if (daysOld <= 14) return warmupPhases.phase3;
     return profiles[baseProfile] || profiles.balanced;
+}
+
+/** Deterministic integer in [min, max] seeded by accountId + IST dayKey so each account gets unique daily targets. */
+function seededRange(seedStr: string, min: number, max: number): number {
+    let h = 2166136261;
+    for (let i = 0; i < seedStr.length; i++) {
+        h ^= seedStr.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+    }
+    const norm = (h >>> 0) / 4294967296;
+    return min + Math.floor(norm * (max - min + 1));
+}
+
+/**
+ * Per-account, per-day randomized engagement limits across warmup phases (25-100 range).
+ * Same account keeps a consistent daily ceiling throughout the IST day, while every account
+ * gets different numbers each day so no two accounts stop at identical counts.
+ */
+export function getRandomizedWarmupLimits(
+    accountId: string,
+    dayKey: string,
+    daysOld: number,
+    baseProfile: string = 'balanced'
+): LimitSet {
+    const base = getWarmupLimits(daysOld, baseProfile);
+    if (daysOld <= 3) {
+        return {
+            ...base,
+            dailyLikes: seededRange(`${accountId}:${dayKey}:likes:p1`, 25, 42),
+            hourlyLikes: seededRange(`${accountId}:${dayKey}:hlikes:p1`, 7, 12),
+            dailyComments: seededRange(`${accountId}:${dayKey}:comm:p1`, 2, 6),
+            hourlyComments: seededRange(`${accountId}:${dayKey}:hcomm:p1`, 2, 3),
+        };
+    }
+    if (daysOld <= 7) {
+        return {
+            ...base,
+            dailyLikes: seededRange(`${accountId}:${dayKey}:likes:p2`, 40, 68),
+            hourlyLikes: seededRange(`${accountId}:${dayKey}:hlikes:p2`, 10, 15),
+            dailyComments: seededRange(`${accountId}:${dayKey}:comm:p2`, 5, 11),
+            hourlyComments: seededRange(`${accountId}:${dayKey}:hcomm:p2`, 3, 4),
+        };
+    }
+    if (daysOld <= 14) {
+        return {
+            ...base,
+            dailyLikes: seededRange(`${accountId}:${dayKey}:likes:p3`, 60, 96),
+            hourlyLikes: seededRange(`${accountId}:${dayKey}:hlikes:p3`, 13, 19),
+            dailyComments: seededRange(`${accountId}:${dayKey}:comm:p3`, 9, 18),
+            hourlyComments: seededRange(`${accountId}:${dayKey}:hcomm:p3`, 4, 6),
+        };
+    }
+    return {
+        ...base,
+        dailyLikes: seededRange(`${accountId}:${dayKey}:likes:grad`, 55, 100),
+        hourlyLikes: seededRange(`${accountId}:${dayKey}:hlikes:grad`, 12, 20),
+        dailyComments: seededRange(`${accountId}:${dayKey}:comm:grad`, 10, 24),
+        hourlyComments: seededRange(`${accountId}:${dayKey}:hcomm:grad`, 4, 8),
+    };
 }
 
 export function getActiveLimits() {

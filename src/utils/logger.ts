@@ -9,6 +9,23 @@ export class Logger {
         this.accountId = accountId;
     }
 
+    private static writeToDb(level: string, msg: string, accountId?: string) {
+        if (!accountId) return;
+        try {
+            const { getDb } = require('../storage/db');
+            const { telemetryBus } = require('./event-bus');
+            const db = getDb();
+            db.prepare('INSERT INTO account_logs (account_id, level, message) VALUES (?, ?, ?)')
+              .run(accountId, level.toLowerCase(), msg);
+            telemetryBus.publish('log', {
+                account_id: accountId,
+                level: level.toLowerCase(),
+                message: msg,
+                created_at: new Date().toISOString().replace('T', ' ').slice(0, 19),
+            });
+        } catch (e) {}
+    }
+
     private static writeToFile(line: string) {
         try {
             fs.appendFileSync(config.paths.logsFile, line + '\n');
@@ -53,22 +70,27 @@ export class Logger {
     // Instance methods for dependency injection
     info(msg: string, ...args: any[]) {
         Logger.info(this.prefix(msg), ...args);
+        Logger.writeToDb('info', msg, this.accountId);
     }
 
     success(msg: string, ...args: any[]) {
         Logger.success(this.prefix(msg), ...args);
+        Logger.writeToDb('success', msg, this.accountId);
     }
 
     warn(msg: string, ...args: any[]) {
         Logger.warn(this.prefix(msg), ...args);
+        Logger.writeToDb('warn', msg, this.accountId);
     }
 
     error(msg: string, ...args: any[]) {
         Logger.error(this.prefix(msg), ...args);
+        Logger.writeToDb('error', msg, this.accountId);
     }
 
     action(action: string, msg: string) {
         Logger.action(action, this.prefix(msg));
+        Logger.writeToDb('info', `[${action}] ${msg}`, this.accountId);
     }
 
     private prefix(msg: string): string {
